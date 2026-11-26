@@ -1,91 +1,213 @@
 (() => {
-  let specialFrames=[];
   const isEn = document.documentElement.lang === 'en';
-  const t = (zh,en) => isEn ? en : zh;
-  const selected = { form: 'line', industry: 'common' };
-  const formNames = { dot: t('单点 LED','Single LED'), line: t('8 点 LED 灯带','8-pixel LED strip'), matrix: t('50 × 50 LED 点阵屏','50 × 50 LED matrix') };
-  const industryNames = { common:t('通用','Common'),fridge:t('冰箱','Refrigerator'),washer:t('洗衣机','Washing Machine'),ac:t('空调','Air Conditioner'),heater:t('热水器','Water Heater'),hood:t('烟机','Range Hood'),oven:t('烤箱','Oven'),dishwasher:t('洗碗机','Dishwasher') };
-  const groupMeta = [
-    ['power',t('开机 / 人感','Power-on / Presence'),t('设备启动、人员接近、品牌呈现与关机反馈。','Device start-up, human approach, brand presentation, and power-off feedback.')],
-    ['status',t('状态','Status'),t('表达运行、强弱、进度、完成、待机和环境监测。','Communicates operation, intensity, progress, completion, standby, and environmental monitoring.')],
-    ['alert',t('提醒','Alerts'),t('表达普通提醒、警报与故障，必须同步文字或声音。','Communicates notices, alarms, and faults, always paired with text or sound.')],
-    ['ai',t('AI & 语音','AI & Voice'),t('表达感知、思考、输出、倾听与回答等智能交互阶段。','Communicates intelligent interaction stages including sensing, thinking, output, listening, and responding.')]
+  const t = (zh, en) => isEn ? en : zh;
+  const selected = { form: 'line', hardware: 'rgb' };
+  const formNames = { dot: t('单点 LED', 'Single LED'), line: t('8 点 LED 灯带', '8-pixel LED strip'), matrix: t('50 × 50 LED 点阵屏', '50 × 50 LED matrix') };
+  const groups = [
+    ['power', t('开关机 / 人感', 'Power / Presence'), t('以海尔品牌主色反馈启动、唤醒与关机。', 'Haier brand color communicates start-up, wake-up, and shutdown.')],
+    ['status', t('状态', 'Status'), t('表达功能运行、完成、监测与待机状态。', 'Communicate function operation, completion, monitoring, and standby.')],
+    ['alert', t('提醒', 'Alerts'), t('以橙色区分一般警报，以红色表达故障与风险。', 'Orange indicates general warnings; red indicates faults and risks.')],
+    ['ai', t('AI 与语音', 'AI & Voice'), t('以五色循环渐变表达信息获取、思考分析、结果输出与用户语音交互。', 'A repeating five-color gradient communicates input, analysis, result output, and user speech.')]
   ];
-  const colors = {NEUTRAL:'#D4D3CC',ACTIVE:'#328CEB',WARM:'#E8951A',DONE:'#1D9E75',ERROR:'#E24B4A',ALERT:'#EF9F27',INHERIT:'#9060CC',CHARGE_GREEN:'#1EB566',BLUE:'#0066FF',WHITE:'#FFFFFF',CHARGING:'#1EB566',CYAN:'#00E5D9',PURPLE:'#9B59D0',GRADIENT_GREEN:'#00D97E',GRADIENT_BLUE:'#0095E8',GRADIENT_PURPLE:'#9B59D0'};
-  const fxClass = type => /gradient/.test(type)?'gradient-fx':/speak/.test(type)?'speak':/pendulum/.test(type)?'pendulum':/center_split/.test(type)?'center-split':/center_merge/.test(type)?'center-merge':/square|blink/.test(type)?'blink':/dflash|flash|pulse/.test(type)?'pulse':/comet|charge|line_|matrix_|flow|bidirectional/.test(type)?'led-sequence':/sine|breathe|power/.test(type)?'breathe':'breathe';
-  function pixelMarkup(scene) {
-    const color = colors[scene.color] || '#168AFF', fx = fxClass(scene.rhythmType);
-    if (selected.form === 'dot') return `<div class="${fx}"><i class="pixel on" style="--fx-color:${color};--i:0"></i></div>`;
-    if (selected.form === 'line') return `<div class="pixel-line ${fx}">${Array.from({length:8},(_,i)=>`<i class="pixel on" style="--fx-color:${color};--i:${i}"></i>`).join('')}</div>`;
-    return `<canvas class="matrix-canvas" width="220" height="220" style="width:150px;height:150px;background:#05080E"></canvas>`;
+  let frame;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const root = document.getElementById('effects-root');
+  function description(scene) {
+    if (selected.hardware === 'single' && scene.scene === 'ai') return t('以单蓝色和本场景节奏反馈“' + scene.name + '”状态。', 'Solid blue and the scene rhythm communicate “' + scene.nameEn + '”.');
+    return isEn ? scene.descriptionEn : scene.description;
+  }
+  const gradient = () => selected.hardware === 'rgb';
+  const colorToken = scene => scene.color === 'BRAND' ? 'ICE_BLUE' : scene.color === 'AI_GRADIENT' && selected.hardware === 'single' ? 'ACTIVE' : scene.color;
+  const colorValue = scene => colorToken(scene) === 'AI_GRADIENT' ? LIGHTING_AI_STOPS[0] : LIGHTING_COLORS[colorToken(scene)];
+  const sceneParams = scene => selected.hardware === 'single' && scene.scene === 'ai' ? scene.params.split(',').filter(part => !/^gradient(Period|Direction):/.test(part)).join(',') : scene.params;
+  const params = raw => Object.fromEntries((raw || '').split(',').map(part => { const i = part.indexOf(':'); const raw = part.slice(i + 1), number = Number(raw); return [part.slice(0, i), Number.isNaN(number) ? raw : number]; }));
+  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  // The reference site uses three distinct display palettes, separate from the
+  // physical LED RGB definitions shown in the standard's color section.
+  const referencePalettes = {
+    line: [[255,65,54],[255,152,0],[0,217,126],[0,115,230],[128,0,255]],
+    flow: [[239,68,68],[249,115,22],[34,197,94],[59,158,234],[168,85,247]],
+    matrix: [[255,65,54],[255,165,32],[0,255,127],[0,191,255],[153,50,204]]
+  };
+  const previewPalette = scene => scene.display === 'matrix' ? referencePalettes.matrix : scene.rhythmType === 'gradient_flow' ? referencePalettes.flow : referencePalettes.line;
+  function interpolateAI(phase, palette, loop = true) {
+    const value = loop ? phase % 5 : Math.max(0, Math.min(4, phase));
+    const index = Math.min(Math.floor(value), loop ? 4 : 3), mix = value - index;
+    const a = palette[index], b = palette[(index + 1) % 5];
+    return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * mix)).join(',')})`;
+  }
+  function aiFrame(scene, p, time, index, count) {
+    const form = scene.display, center = (count - 1) / 2;
+    let opacity, phase, loop = true;
+    if (form === 'dot') {
+      // The reference single-point renderer uses its common 2-second breath.
+      opacity = .1 + .9 * wave(time, 2000);
+      phase = time / (p.gradientPeriod || 250);
+    } else if (form === 'line') {
+      if (scene.rhythmType === 'gradient_flow') {
+        const offset = (p.lineBiPhaseStep || 30) * Math.PI / 180 * Math.abs(index - center) * 2;
+        opacity = (p.min ?? .1) + ((p.max ?? .8) - (p.min ?? .1)) * wave(time, p.lineBiPeriod || 2000, -offset);
+        phase = (1 + Math.sin(time / (p.gradientPeriod || 500) * 2 * Math.PI * .2 * (2 * Math.PI / 5) - offset)) * 2;
+        loop = false;
+      } else {
+        // The reference passes an angle into its hue interpolator, then scales it by .2.
+        phase = index / Math.max(count - 1, 1) * 5 + time / (p.gradientPeriod || 500) * 2 * Math.PI * .2;
+        if (scene.rhythmType === 'ai_thinking_pendulum') {
+          const period = p.pendulumPeriod || 3000, q = time % period / period;
+          const position = (q < .5 ? q * 2 : 2 - q * 2) * (count - 1);
+          const width = Math.max(count / (p.pendulumWidth || 2.5), 4);
+          opacity = (p.pendulumBrightMin || .2) + ((p.pendulumBrightMax || 1) - (p.pendulumBrightMin || .2)) * Math.max(0, 1 - Math.abs(index - position) / width);
+        } else {
+          const extent = (p.speakMin || .15) + ((p.speakMax || .85) - (p.speakMin || .15)) * wave(time, p.speakPeriod || 500);
+          const distance = Math.abs(index - center) / (count / 2);
+          opacity = distance <= extent ? .9 * (1 - distance / extent * .3) : .05;
+        }
+      }
+    } else {
+      let spatial = index / (count - 1) * 5;
+      if (p.gradientDirection === 'center_to_edges') spatial = Math.abs(index - center) / center * 5;
+      if (p.gradientDirection === 'edges_to_center') spatial = (1 - Math.abs(index - center) / center) * 5;
+      phase = spatial + time / (p.gradientPeriod || 1500) * 5;
+      if (scene.rhythmType === 'pendulum_wave') {
+        const q = time % (p.pendulumCycle || 2500) / (p.pendulumCycle || 2500);
+        const position = (q < .5 ? q * 2 : (1 - q) * 2) * count;
+        const sigma = (p.pendulumWidth || 22) / 2;
+        opacity = (p.pendulumBrightMin || .2) + ((p.pendulumBrightMax || 1) - (p.pendulumBrightMin || .2)) * Math.exp(-Math.pow(index - position, 2) / (2 * sigma * sigma));
+      } else if (scene.rhythmType === 'gradient_speak') {
+        const extent = (p.speakMin || .15) + ((p.speakMax || .85) - (p.speakMin || .15)) * wave(time, p.speakPeriod || 800);
+        const distance = Math.abs(index - count / 2) / (count / 2);
+        opacity = distance <= extent ? .9 * (1 - distance / extent * .3) : .05;
+      } else {
+        const period = p.colCycle || 2000;
+        const offset = Math.abs(index - count / 2) * (p.colDelay || 20) / period * 2 * Math.PI;
+        const sign = scene.rhythmType === 'matrix_ai_input' ? 1 : -1;
+        const low = scene.rhythmType === 'matrix_ai_input' ? (p.min || .3) : 77 / 255;
+        const high = scene.rhythmType === 'matrix_ai_input' ? (p.max || .9) : 1;
+        const amount = wave(time, period, sign * offset + Math.PI / 2);
+        opacity = scene.rhythmType === 'matrix_center_split' ? Math.floor(77 + (255 - 77) * amount) / 255 : low + (high - low) * amount;
+      }
+      // The matrix reference quantizes brightness to an 8-bit LED channel.
+      if (scene.rhythmType !== 'matrix_center_split') opacity = Math.floor(opacity * 255) / 255;
+    }
+    return { opacity, color: gradient() ? interpolateAI(phase, previewPalette(scene), loop) : LIGHTING_COLORS.ACTIVE };
+  }
+  const wave = (time, period, phase = 0) => .5 + .5 * Math.sin(2 * Math.PI * time / period + phase);
+  function brightness(scene, p, time, index, count, row = 0) {
+    const distance = Math.abs(index - (count - 1) / 2) / Math.max((count - 1) / 2, 1);
+    const min = p.min ?? .05, max = p.max ?? 1;
+    switch (scene.rhythmType) {
+      case 'dot_power_on': { const d = p.fadeInDuration || 1500; return Math.min(1, time % (d + (p.holdDuration || 1000)) / d); }
+      case 'dot_power_off': { const d = p.fadeOutDuration || 1500; return 1 - Math.min(1, time % (d + (p.offDuration || 1000)) / d); }
+      case 'center_split': case 'center_pulse': case 'center_circle_expand': {
+        const duration = p.animationDuration || p.expandDuration || 1500;
+        const q = Math.min(1, time % (duration + (p.loopPause || 500)) / duration);
+        const d = scene.rhythmType === 'center_circle_expand' ? Math.hypot(index - (count - 1) / 2, row - (count - 1) / 2) / (count / Math.sqrt(2)) : distance;
+        return Math.max(0, Math.min(1, (q - d * .7) / .3));
+      }
+      case 'center_merge': case 'shutdown_fade': {
+        const duration = p.animationDuration || (p.totalDuration ? p.totalDuration - (p.blackoutPause || 0) : 1500);
+        const q = time % (duration + (p.blackoutPause || p.loopPause || 500)) / duration;
+        return Math.max(0, Math.min(1, 1 - (q - (1 - distance) * .6) / .4));
+      }
+      case 'sine': case 'matrix_sine': return min + (max - min) * wave(time, p.period || p.sinePeriod || 2000, (p.phaseStep || 0) * Math.PI / 180 * index);
+      case 'slow_breath': case 'monitor_breath': case 'matrix_monitor_breath': return (p.breathBrightMin ?? p.min ?? .2) + ((p.breathBrightMax ?? p.max ?? 1) - (p.breathBrightMin ?? p.min ?? .2)) * wave(time, p.breathPeriod || p.period || 4000, -Math.PI / 2);
+      case 'dflash': case 'completed_flash': { const on = p.on || 100, gap = p.gap || 150, inter = p.inter || 1200, q = time % (on * 2 + gap + inter); return q < on || q >= on + gap && q < on * 2 + gap ? max : min; }
+      case 'square': case 'slow_flash': { const on = p.on || p.flashOnDuration || 500, off = p.off || p.flashOffDuration || 400; return time % (on + off) < on ? (p.flashBrightMax ?? max) : (p.flashBrightMin ?? min); }
+      case 'line_bidirectional': case 'matrix_ai_input': case 'matrix_center_split': case 'wave_bidirectional': case 'gradient_flow': {
+        const period = p.lineBiPeriod || p.colCycle || p.biWaveCycle || 2000;
+        const phase = (p.lineBiPhaseStep ?? 45) * Math.PI / 180 * distance * 7;
+        return min + (max - min) * wave(time, period, -phase);
+      }
+      case 'wave_sweep': return .3 + .7 * wave(time, p.colCycle || 2000, -index * (p.colDelay || 20) / (p.colCycle || 2000) * Math.PI * 2);
+      case 'ai_thinking_pendulum': case 'gradient_ai_thinking_pendulum': case 'pendulum_wave': {
+        const period = p.pendulumPeriod || p.pendulumCycle || 1600, q = time % period / period;
+        const pos = (q < .5 ? q * 2 : 2 - q * 2) * (count - 1);
+        const width = p.pendulumWidth || count / 3;
+        return (p.pendulumBrightMin ?? .2) + ((p.pendulumBrightMax ?? 1) - (p.pendulumBrightMin ?? .2)) * Math.exp(-Math.pow((index - pos) / width, 2) * 2);
+      }
+      case 'speak': case 'gradient_speak': case 'voice_responding': {
+        const amount = (p.speakMin ?? .15) + ((p.speakMax ?? .85) - (p.speakMin ?? .15)) * wave(time, p.speakPeriod || p.period || 500);
+        return count === 1 ? min + (max - min) * amount : distance <= amount ? .9 * (1 - distance / amount * .3) : .05;
+      }
+      case 'dot_ventilation': { const rise = p.ventRiseTime || 800, q = time % (rise + (p.ventHoldTime || 400)); return q < rise ? min + (max - min) * q / rise : min; }
+      case 'comet': case 'matrix_comet': case 'column_scan': { const pos = time / (p.step || p.matrixCometStep || p.scanStepDuration || 120) % count; const d = (pos - index + count) % count; return (p.base ?? .06) + ((p.peak ?? .9) - (p.base ?? .06)) * Math.exp(-d); }
+      case 'charge_left': case 'matrix_charge_fill': { const total = p.chargeTotalDuration || 1500, step = p.chargeStepDelay || total / count, q = time % (total + 200); return Math.max(0, Math.min(1, (q - index * step) / step)); }
+      case 'matrix_connecting_pulse': return (p.connectingPulseMin ?? .3) + ((p.connectingPulseMax ?? .8) - (p.connectingPulseMin ?? .3)) * wave(time, p.connectingPulsePeriod || 1500);
+      case 'steady': return p.val ?? 1;
+      default: return min + (max - min) * wave(time, p.period || 2000);
+    }
   }
   function exportData(scene) {
-    return JSON.stringify({id:scene.id,name:isEn?(scene.nameEn||scene.name):scene.name,industry:industryNames[selected.industry],display:{type:selected.form,label:formNames[selected.form],pixels:selected.form==='dot'?1:selected.form==='line'?8:2500},colorToken:scene.color,colorValue:colors[scene.color]||'#168AFF',rhythm:scene.rhythm,rhythmType:scene.rhythmType,parameters:scene.params,description:isEn?(scene.descriptionEn||scene.description):scene.description,notes:isEn?(scene.notesEn||scene.notes):scene.notes},null,2);
+    const isGradient = scene.color === 'AI_GRADIENT' && gradient();
+    return JSON.stringify({ id: scene.id, name: isEn ? scene.nameEn : scene.name, scope: 'common', hardware: selected.hardware, brand: 'ICE_BLUE', display: { type: selected.form, pixels: selected.form === 'dot' ? 1 : selected.form === 'line' ? 8 : 2500 }, colorToken: colorToken(scene), colorValue: isGradient ? LIGHTING_AI_STOPS : colorValue(scene), colorRGB: isGradient ? LIGHTING_AI_STOPS.map(rgb) : rgb(colorValue(scene)), referencePreviewRGB: isGradient ? previewPalette(scene) : undefined, rhythm: scene.rhythm, rhythmType: scene.rhythmType, parameters: sceneParams(scene), description: description(scene), calibration: t('RGB 数值为参考，最终效果对比标准样件确定。', 'RGB values are references; calibrate against the standard sample.') }, null, 2);
   }
-  function icon() { return '<svg class="expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>'; }
-  function params(raw) {
-    const out={}; (raw||'').split(',').forEach(part=>{const i=part.indexOf(':');if(i<0)return;const key=part.slice(0,i).trim(),value=part.slice(i+1).trim();const n=Number(value);out[key]=Number.isNaN(n)?value:n}); return out;
-  }
-  function animateScene(card,scene) {
-    return animateExactScene(card,scene);
-    const p=params(scene.params), leds=[...card.querySelectorAll('.pixel.on')], count=leds.length;
-    if(selected.form==='line'&&['haier_common_ai_output','haier_common_voice_listening','haier_common_voice_thinking','haier_common_voice_responding'].includes(scene.id)){animateVoiceReference(leds,scene,p);return}
-    leds.forEach((led,index)=>{
-      led.style.animation='none'; const x=selected.form==='matrix'?index%30:index, center=(selected.form==='matrix'?29:count-1)/2;
-      const run=(frames,options)=>led.animate(frames,{iterations:Infinity,fill:'both',...options});
-      switch(scene.rhythmType){
-        case 'sine': { const period=p.period||1300,delay=(p.phaseStep||0)/360*period*index;run([{opacity:p.min??.05},{opacity:p.max??1},{opacity:p.min??.05}],{duration:period,delay,easing:'ease-in-out'});break; }
-        case 'slow_breath': run([{opacity:p.breathBrightMin??.2},{opacity:p.breathBrightMax??1},{opacity:p.breathBrightMin??.2}],{duration:p.breathPeriod||4000,easing:'ease-in-out'});break;
-        case 'line_bidirectional': {const period=p.lineBiPeriod||2000,delay=(p.lineBiPhaseStep||45)/360*period*Math.abs(index-center);run([{opacity:p.min??.05},{opacity:p.max??1},{opacity:p.min??.05}],{duration:period,delay,easing:'ease-in-out'});break;}
-        case 'center_split': case 'matrix_center_split': {const duration=p.animationDuration||p.colCycle||1500,delay=Math.abs(x-center)*(p.colDelay||duration/(Math.max(center,1)*3));run([{opacity:p.brightnessMin??.2,transform:'scale(.6)'},{opacity:p.brightnessMax??1,transform:'scale(1)'},{opacity:p.brightnessMax??1,offset:.72},{opacity:p.brightnessMin??.2}],{duration:duration+(p.loopPause||0),delay,easing:'ease-out'});break;}
-        case 'center_merge': case 'shutdown_fade': {const duration=p.animationDuration||p.totalDuration||1500,delay=(center-Math.abs(x-center))*(p.fadeColDelay||duration/(Math.max(center,1)*3));run([{opacity:p.brightnessMax??1},{opacity:p.brightnessMin??.2},{opacity:0}],{duration:duration+(p.loopPause||p.blackoutPause||0),delay,easing:'ease-in'});break;}
-        case 'dflash': case 'completed_flash': {const on=p.on||100,gap=p.gap||150,inter=p.inter||1200,total=on*2+gap+inter;run([{opacity:1,offset:0},{opacity:1,offset:on/total},{opacity:.05,offset:(on+1)/total},{opacity:.05,offset:(on+gap)/total},{opacity:1,offset:(on+gap+1)/total},{opacity:1,offset:(on*2+gap)/total},{opacity:.05,offset:(on*2+gap+1)/total},{opacity:.05,offset:1}],{duration:total,easing:'linear'});break;}
-        case 'square': {const on=p.on||500,off=p.off||400,total=on+off,cut=on/total,edge=Math.min(1,cut+.001);run([{opacity:p.max??1,offset:0},{opacity:p.max??1,offset:cut},{opacity:p.min??.05,offset:edge},{opacity:p.min??.05,offset:.999},{opacity:p.max??1,offset:1}],{duration:total,easing:'linear'});break;}
-        case 'slow_flash': {const on=p.flashOnDuration||2000,off=p.flashOffDuration||2000,total=on+off,cut=on/total,edge=Math.min(1,cut+.001);run([{opacity:p.flashBrightMax??1,offset:0},{opacity:p.flashBrightMax??1,offset:cut},{opacity:p.flashBrightMin??.05,offset:edge},{opacity:p.flashBrightMin??.05,offset:.999},{opacity:p.flashBrightMax??1,offset:1}],{duration:total,easing:'linear'});break;}
-        case 'ai_thinking_pendulum': case 'gradient_ai_thinking_pendulum': case 'pendulum_wave': {const period=p.pendulumPeriod||p.pendulumCycle||1600,width=p.pendulumWidth||2.5,delay=index/count*period;run([{opacity:p.pendulumBrightMin??.2,transform:'scale(.7)'},{opacity:p.pendulumBrightMax??1,transform:`scale(${Math.min(1.4,1+width/10)})`},{opacity:p.pendulumBrightMin??.2,transform:'scale(.7)'}],{duration:period,delay,easing:'linear',direction:'alternate'});break;}
-        case 'speak': case 'gradient_speak': case 'voice_responding': {const period=p.speakPeriod||p.period||500,delay=Math.abs(index-center)*period/(Math.max(count,1)*3);run([{opacity:p.speakMin??p.min??.15,transform:'scale(.55)'},{opacity:p.speakMax??p.max??.85,transform:'scale(1.3)'},{opacity:p.speakMin??p.min??.15,transform:'scale(.55)'}],{duration:period,delay,easing:'ease-in-out'});break;}
-        case 'gradient_flow': {const period=p.lineBiPeriod||2000,delay=(p.lineBiPhaseStep||-45)/360*period*Math.abs(index-center);run([{opacity:p.min??.05,background:'#42E6A4'},{opacity:p.max??1,background:'#168AFF'},{opacity:p.min??.05,background:'#A66CFF'}],{duration:p.gradientPeriod||2500,delay,easing:'linear'});break;}
-        case 'comet': case 'matrix_comet': {const step=p.step||p.matrixCometStep||120,delay=index*step;run([{opacity:p.base??p.matrixCometBase??.1},{opacity:p.peak??p.matrixCometPeak??1},{opacity:p.base??p.matrixCometBase??.1}],{duration:step*Math.max(count,8),delay,easing:'linear'});break;}
-        case 'charge_left': case 'matrix_charge_fill': {const total=p.chargeTotalDuration||1500,delay=index*(p.chargeStepDelay||p.chargeColDelay||total/Math.max(count,1));run([{opacity:.08},{opacity:1},{opacity:1,offset:.82},{opacity:.08}],{duration:total,delay,easing:'ease-out'});break;}
-        case 'dot_power_on': run([{opacity:0},{opacity:1},{opacity:1}],{duration:(p.fadeInDuration||1500)+(p.holdDuration||1000),easing:'ease-out'});break;
-        case 'dot_power_off': run([{opacity:1},{opacity:0},{opacity:0}],{duration:(p.fadeOutDuration||1500)+(p.offDuration||1000),easing:'ease-in'});break;
-        case 'dot_ventilation': run([{opacity:p.min??.2},{opacity:p.max??1},{opacity:.05}],{duration:(p.ventRiseTime||800)+(p.ventHoldTime||400),easing:'ease-in'});break;
-        case 'steady': led.style.opacity=p.val??1;break;
-        default: run([{opacity:.2},{opacity:1},{opacity:.2}],{duration:2000,easing:'ease-in-out'});
-      }
-    });
-  }
-  function rgb(hex){const n=parseInt(hex.slice(1),16);return{r:n>>16,g:n>>8&255,b:n&255}}
-  function gradientTriplet(angle,index,count){let v=(index/Math.max(count-1,1)*3+(angle*.25)%3)%3;if(v<0)v+=3;if(v<1)return{r:0,g:Math.round(255-64*v),b:Math.round(127+128*v)};if(v<2){v-=1;return{r:Math.round(153*v),g:Math.round(191-141*v),b:Math.round(255-51*v)}}v-=2;return{r:Math.round(153-153*v),g:Math.round(50+205*v),b:Math.round(204-77*v)}}
-  function animateExactScene(card,scene){
-    const p=params(scene.params),slot=specialFrames.length,start=performance.now();
-    if(selected.form==='matrix'){const canvas=card.querySelector('.matrix-canvas');if(!canvas)return;const ctx=canvas.getContext('2d'),base=colors[scene.color]||'#D4D3CC';const tick=now=>{drawMatrixExact(ctx,scene,p,now-start,base);specialFrames[slot]=requestAnimationFrame(tick)};specialFrames[slot]=requestAnimationFrame(tick);return}
-    const leds=[...card.querySelectorAll('.pixel.on')],base=colors[scene.color]||'#D4D3CC',count=leds.length,center=3.5;
-    const tick=now=>{const t=now-start;if(selected.form==='dot'){let v=.5;switch(scene.rhythmType){case'dot_power_on':{const a=p.fadeInDuration||1500,h=p.holdDuration||1000,q=t%(a+h);v=q<a?.5-.5*Math.cos(q/a*Math.PI/2):1;break}case'dot_power_off':{const a=p.fadeOutDuration||1500,h=p.offDuration||1000,q=t%(a+h);v=q<a?.5+.5*Math.cos(q/a*Math.PI/2):0;break}case'sine':v=(p.min??.1)+((p.max??.8)-(p.min??.1))*(.5+.5*Math.sin(2*Math.PI*t/(p.period??2000)));break;case'dflash':{const on=p.on||100,gap=p.gap||150,inter=p.inter||1200,q=t%(on+gap+on+inter);v=q<on||q>=on+gap&&q<on+gap+on?(p.max??1):(p.min??0);break}case'square':v=t%((p.on||500)+(p.off||400))<(p.on||500)?(p.max??1):(p.min??0);break;default:v=.1+.9*(.5+.5*Math.sin(Math.PI*2*t/2000))}setLed(leds[0],v,base)}else{for(let i=0;i<count;i++){let v,c=base;const min=p.min??.1,max=p.max??.8;switch(scene.rhythmType){case'center_split':{const q=t%1200;if(q>=1000)v=1;else{const f=q/1000,d=(Math.abs(i-center)-.5)/3;v=f<d?0:Math.min(1,(f-d)/(1-d))}break}case'center_merge':{const q=t%1400;if(q>=1200)v=0;else{const f=q/1200,d=1-(Math.abs(i-center)-.5)/3,h=(f-d)/.4;v=Math.max(0,Math.min(1,1-h))}break}case'sine':v=min+(max-min)*(.5+.5*Math.sin(2*Math.PI*t/(p.period??2000)+(p.phaseStep??38)*Math.PI/180*i));break;case'dflash':{const on=p.on||100,gap=p.gap||150,inter=p.inter||1200,q=t%(on+gap+on+inter);v=q<on||q>=on+gap&&q<on+gap+on?max:min;break}case'think':{const a=p.period1||2900,b=p.period2||1950,x=Math.sin(2*Math.PI*t/a+i*(p.phase1||28)*Math.PI/180),y=Math.sin(2*Math.PI*t/b+i*(p.phase2||-18)*Math.PI/180+Math.PI*.6);v=min+(max-min)*(.5+.5*(x*.65+y*.35));break}case'square':v=t%((p.on||500)+(p.off||400))<(p.on||500)?max:min;break;case'comet':{const pos=t/(p.step||120)%count,d=(pos-i+count)%count;v=d>(p.tailLen||4)?(p.base||.06):(p.base||.06)+((p.peak||.88)-(p.base||.06))*Math.exp(-d*(p.decay||1));break}case'line_bidirectional':{const phase=(p.lineBiPhaseStep||45)*Math.PI/180*Math.abs(i-center)*2;v=min+(max-min)*(.5+.5*Math.sin(2*Math.PI*t/(p.lineBiPeriod||2000)-phase));break}case'charge_left':{const step=p.chargeStepDelay||187,q=t%((p.chargeTotalDuration||1500)+200),at=i*step;if(q<at)v=0;else{const f=Math.min(1,(q-at)/step);v=min+(max-min)*f*f}break}case'monitor_breath':v=(p.min||.2)+((p.max||1)-(p.min||.2))*(.5+.5*Math.sin(2*Math.PI*t/(p.period||4000)-Math.PI/2));break;case'gradient_flow':{const phase=(p.lineBiPhaseStep||45)*Math.PI/180*Math.abs(i-center)*2;v=min+(max-min)*(.5+.5*Math.sin(2*Math.PI*t/(p.lineBiPeriod||2000)-phase));const z=gradientTriplet(t/(p.gradientPeriod||2500)*2*Math.PI,i,count);c=`rgb(${z.r},${z.g},${z.b})`;break}case'gradient_think':{const a=p.gradientThinkPeriod1||p.period1||2900,b=p.gradientThinkPeriod2||p.period2||1950,x=Math.sin(2*Math.PI*t/a+i*(p.gradientThinkPhase1||p.phase1||28)*Math.PI/180),y=Math.sin(2*Math.PI*t/b+i*(p.gradientThinkPhase2||p.phase2||-18)*Math.PI/180+Math.PI*.6);v=min+(max-min)*(.5+.5*(x*.65+y*.35));const z=gradientTriplet(t/(p.gradientPeriod||2500)*2*Math.PI,i,count);c=`rgb(${z.r},${z.g},${z.b})`;break}case'gradient_speak':{const lo=p.speakMin||.15,hi=p.speakMax||.85,extent=lo+(hi-lo)*(.5+.5*Math.sin(t%(p.speakPeriod||500)/(p.speakPeriod||500)*2*Math.PI)),d=Math.abs(i-center)/(count/2);v=d<=extent?.9*(1-d/extent*.3):.05;const z=gradientTriplet(t/(p.gradientPeriod||2000)*2*Math.PI,i,count);c=`rgb(${z.r},${z.g},${z.b})`;break}default:v=min+(max-min)*(.5+.5*Math.sin(2*Math.PI*t/(p.period??2000)+(p.phaseStep??38)*Math.PI/180*i))}setLed(leds[i],v,c)}}specialFrames[slot]=requestAnimationFrame(tick)};specialFrames[slot]=requestAnimationFrame(tick)
-  }
-  function setLed(led,opacity,color){if(!led)return;led.style.animation='none';led.style.opacity=String(Math.max(0,Math.min(1,opacity)));led.style.backgroundColor=color;led.style.boxShadow='none'}
-  function drawMatrixExact(ctx,scene,p,t,base){const W=50,H=50,size=8,gap=7,unit=size+gap,scale=220/(W*unit),cx=25;ctx.fillStyle='#05080E';ctx.fillRect(0,0,220,220);ctx.save();ctx.scale(scale,scale);for(let row=0;row<H;row++)for(let col=0;col<W;col++){let v=.3,c=base;const type=scene.rhythmType;if(type==='center_pulse'){const duration=p.animationDuration||1500,pause=p.loopPause||500,q=t%(duration+pause);if(q>=duration)v=1;else{const f=q/duration,d=Math.abs(col-25)/25;v=f<=d?0:Math.min(1,(f-d)/(1-d));v=1-Math.cos(v*Math.PI/2)}}else if(type==='shutdown_fade'){const total=p.totalDuration||4000,pause=p.blackoutPause||2000,q=t%(total+pause),f=Math.min(1,q/(total-pause)),d=Math.abs(col-25)/25;if(q>=total-pause)v=0;else if(d===0)v=f>=1?0:1;else if(f>=1-d){const z=Math.min(1,(f-(1-d))/d);v=1-(1-Math.cos(z*Math.PI/2))}else v=1}else if(type==='wave_sweep'||type==='matrix_center_split'){const cyc=p.colCycle||2000,delay=p.colDelay||20,phase=t/cyc*2*Math.PI-col*delay/cyc*2*Math.PI+Math.PI/2;v=.3+.7*((Math.sin(phase)+1)/2)}else if(type==='pendulum_wave'){const cyc=p.pendulumCycle||2500,pos=(t%cyc/cyc<.5?t%cyc/cyc*2:(1-t%cyc/cyc)*2)*50,d=Math.abs(col-pos),sigma=(p.pendulumWidth||22)/2;v=(p.pendulumBrightMin||.2)+((p.pendulumBrightMax||1)-(p.pendulumBrightMin||.2))*Math.exp(-(d*d)/(2*sigma*sigma));if(p.gradientPeriod){const z=matrixGradient(col,t,p.gradientPeriod);c=`rgb(${z.r},${z.g},${z.b})`}}else if(type==='completed_flash'){const q=t%1700;v=(q<100||q>=250&&q<350)?1:.2}else if(type==='slow_breath'||type==='matrix_monitor_breath'){const cyc=p.breathPeriod||4000,f=t%cyc/cyc;v=f<=.5?(p.breathBrightMin||.2)+((p.breathBrightMax||.6)-(p.breathBrightMin||.2))*f*2:(p.breathBrightMax||.6)-((p.breathBrightMax||.6)-(p.breathBrightMin||.2))*(f-.5)*2}else if(type==='slow_flash')v=t%((p.flashOnDuration||2000)+(p.flashOffDuration||2000))<(p.flashOnDuration||2000)?(p.flashBrightMax||1):(p.flashBrightMin||.05);else if(type==='column_scan'){const pos=t/(p.scanStepDuration||200)%55,d=Math.abs(col-pos),sigma=(p.scanWaveWidth||5)/3;v=(p.scanBrightMin||.05)+((p.scanBrightMax||1)-(p.scanBrightMin||.05))*Math.exp(-(d*d)/(2*sigma*sigma))}else if(type==='wave_bidirectional'){const phase=Math.abs(col-25)*(p.biWaveWidth||20)/(p.biWaveCycle||2000)*2*Math.PI;v=((p.biBrightnessMin||77)+((p.biBrightnessMax||255)-(p.biBrightnessMin||77))*(Math.sin(t/(p.biWaveCycle||2000)*2*Math.PI-phase+Math.PI/2)+1)/2)/255}else if(type==='matrix_comet'){const step=(p.matrixCometStep||120)/2,pos=t/step%60,d=Math.abs(col-pos);v=(p.matrixCometBase||.06)+((p.matrixCometPeak||.88)-(p.matrixCometBase||.06))*Math.exp(-(d*d)/72)}else if(type==='matrix_sine')v=(p.sineMin||.28)+((p.sineMax||.75)-(p.sineMin||.28))*(.5+.5*Math.sin(2*Math.PI*t/(p.sinePeriod||1300)+(p.sinePhaseStep||38)*Math.PI/180*col));else if(type==='matrix_charge_fill'){const step=(p.chargeTotalDuration||1500)/50,q=t%((p.chargeTotalDuration||1500)+200),at=col*step;v=q<at?0:q>=at+step?1:Math.pow((q-at)/step,2)}else if(type==='matrix_connect_scan'){let q=(t-col*40)%2000;if(q<0)q+=2000;v=((p.connectScanHeadBright||255)-((p.connectScanHeadBright||255)-(p.connectScanBaseBright||15))*q/2000)/255}else if(type==='matrix_connecting_pulse'){const cyc=p.connectingPulsePeriod||1500;v=(p.connectingPulseMin||.3)+((p.connectingPulseMax||.8)-(p.connectingPulseMin||.3))*(1+Math.cos(t%cyc/cyc*2*Math.PI))/2}else if(type==='center_circle_expand'){const max=p.circleBrightnessMax||1,r=Math.sqrt((col-24)**2+(row-24)**2),edge=t%(p.expandDuration||2000)/(p.expandDuration||2000)*Math.sqrt(24**2+24**2);v=r<=edge*.7?max:r<=edge?max*(1-(r-edge*.7)/(edge*.3)*.5):max*.05}else if(type==='gradient_flow'||type==='matrix_ai_input'){const cyc=p.lineBiPeriod||p.colCycle||2000,phase=Math.abs(col-cx)*(p.lineBiPhaseStep||p.colDelay||45)/cyc*2*Math.PI,v0=(Math.sin(t/cyc*2*Math.PI-phase+Math.PI/2)+1)/2;v=(p.min||.3)+((p.max||.9)-(p.min||.3))*v0;const z=matrixGradient(col,t,p.gradientPeriod||3000);c=`rgb(${z.r},${z.g},${z.b})`}else if(type==='gradient_think'){const a=p.gradientThinkPeriod1||p.period1||2900,b=p.gradientThinkPeriod2||p.period2||1950,x=Math.sin(2*Math.PI*t/a+col*(p.gradientThinkPhase1||p.phase1||28)*Math.PI/180),y=Math.sin(2*Math.PI*t/b+col*(p.gradientThinkPhase2||p.phase2||-18)*Math.PI/180+Math.PI*.6);v=(p.min||.05)+((p.max||.44)-(p.min||.05))*(.5+.5*(x*.65+y*.35));const z=matrixGradient(col,t,p.gradientPeriod||3000);c=`rgb(${z.r},${z.g},${z.b})`}else if(type==='gradient_speak'||type==='speak'){const lo=p.speakMin||.15,hi=p.speakMax||.85,extent=lo+(hi-lo)*(.5+.5*Math.sin(t%(p.speakPeriod||800)/(p.speakPeriod||800)*2*Math.PI)),d=Math.abs(col-cx)/(W/2);v=d<=extent?.9*(1-d/extent*.3):.05;if(type==='gradient_speak'){const z=matrixGradient(col,t,p.gradientPeriod||2000);c=`rgb(${z.r},${z.g},${z.b})`}}else if(type==='steady')v=p.val??.75;else v=.3+.7*((Math.sin((t/2000+col*.1)*Math.PI*2)+1)/2);ctx.globalAlpha=Math.max(0,Math.min(1,v));ctx.fillStyle=c;ctx.beginPath();ctx.arc(col*unit+size/2,row*unit+size/2,size/2,0,Math.PI*2);ctx.fill()}ctx.restore();ctx.globalAlpha=1}
-  function matrixGradient(col,t,period){let v=(col/50*3+t/period*3)%3;if(v<1)return{r:0,g:Math.round(255-64*v),b:Math.round(127+128*v)};if(v<2){v-=1;return{r:Math.round(153*v),g:Math.round(191-141*v),b:Math.round(255-51*v)}}v-=2;return{r:Math.round(153-153*v),g:Math.round(50+205*v),b:Math.round(204-77*v)}}
-  function gradientRGB(angle,index,count){let v=(index/Math.max(count-1,1)*3+(angle*.25)%3)%3;if(v<0)v+=3;if(v<1)return `rgb(0,${Math.round(255-64*v)},${Math.round(127+128*v)})`;if(v<2){v-=1;return `rgb(${Math.round(153*v)},${Math.round(191-141*v)},${Math.round(255-51*v)})`}v-=2;return `rgb(${Math.round(153-153*v)},${Math.round(50+205*v)},${Math.round(204-77*v)})`}
-  function animateVoiceReference(leds,scene,p){
-    const start=performance.now(),count=leds.length,center=3.5,slot=specialFrames.length;
-    const tick=now=>{const t=now-start;leds.forEach((led,i)=>{let opacity=1,color='#18D6E6';
-      if(scene.id==='haier_common_ai_output'){const period=p.speakPeriod||500,ratio=.5+.5*Math.sin((t%period)/period*Math.PI*2),extent=(p.speakMin||.15)+((p.speakMax||.85)-(p.speakMin||.15))*ratio,distance=Math.abs(i-center)/(count/2);opacity=distance<=extent?.9*(1-distance/extent*.3):.05;}
-      if(scene.id==='haier_common_voice_listening'){const period=p.lineBiPeriod||2000,phase=(p.lineBiPhaseStep||-45)*Math.PI/180*Math.abs(i-center)*2;opacity=(p.min||.05)+((p.max||1)-(p.min||.05))*(.5+.5*Math.sin(2*Math.PI*t/period-phase));color=gradientRGB(t/(p.gradientPeriod||2500)*Math.PI*2,i,count);}
-      if(scene.id==='haier_common_voice_thinking'){const period=p.pendulumPeriod||1600,pos=(t%period)/period*2;const moving=pos<=1?pos:2-pos,target=moving*(count-1),distance=Math.abs(i-target),width=p.pendulumWidth||2.5;opacity=(p.pendulumBrightMin||.2)+((p.pendulumBrightMax||1)-(p.pendulumBrightMin||.2))*Math.max(0,1-distance/width);color=gradientRGB(t/(p.gradientPeriod||3000)*Math.PI*2,i,count);}
-      if(scene.id==='haier_common_voice_responding'){const period=p.speakPeriod||500,ratio=.5+.5*Math.sin((t%period)/period*Math.PI*2),extent=(p.speakMin||.15)+((p.speakMax||.85)-(p.speakMin||.15))*ratio,distance=Math.abs(i-center)/(count/2);opacity=distance<=extent?.9*(1-distance/extent*.3):.05;color=gradientRGB(t/(p.gradientPeriod||2000)*Math.PI*2,i,count);}
-      led.style.animation='none';led.style.opacity=String(opacity);led.style.backgroundColor=color;led.style.boxShadow='none';led.style.filter='none';});specialFrames[slot]=requestAnimationFrame(tick)};specialFrames[slot]=requestAnimationFrame(tick);
-  }
-  function animateAll(){document.querySelectorAll('.effect-card').forEach(card=>{const scene=LIGHTING_SCENES.find(s=>s.id===card.dataset.id);if(scene)animateScene(card,scene)})}
   function render() {
-    specialFrames.forEach(cancelAnimationFrame);specialFrames=[];
-    const root=document.getElementById('effects-root');
-    root.innerHTML=groupMeta.map(([key,title,intro])=>{
-      const scenes=LIGHTING_SCENES.filter(s=>s.category===selected.industry&&s.display===selected.form&&s.scene===key);
-      return `<section class="glass-panel p-6 md:p-10 mb-8"><div class="flex flex-wrap items-end justify-between gap-3"><div><h2 class="text-2xl font-bold mb-3 text-gray-900">${title}</h2><p class="text-sm text-gray-600 leading-6">${intro}</p></div><span class="text-xs text-gray-500">${isEn?`${scenes.length} scenes`:`${scenes.length} 个场景`}</span></div>${scenes.length?`<div class="effect-grid">${scenes.map(scene=>{const name=isEn?(scene.nameEn||scene.name):scene.name,description=isEn?(scene.descriptionEn||scene.description):scene.description,notes=isEn?(scene.notesEn||scene.notes):scene.notes;return `<article class="effect-card" data-id="${scene.id}"><div class="effect-preview">${pixelMarkup(scene)}</div><div class="effect-body"><div class="flex justify-between items-start gap-3"><div><h3 class="text-base font-semibold leading-6 mb-2 text-gray-900">${name}</h3><p class="text-sm text-gray-600 leading-6">${description||t('灯光效果遵循所选产业与 LED 形态参数。','The lighting effect follows the selected industry and LED form parameters.')}</p></div><button class="expand" aria-label="${t('展开详情','Expand details')}" aria-expanded="false">${icon()}</button></div></div><div class="effect-detail"><div class="meta-grid"><div class="meta"><b>${t('产业','Industry')}</b><span>${industryNames[selected.industry]}</span></div><div class="meta"><b>${t('LED 形态','LED Form')}</b><span>${formNames[selected.form]}</span></div><div class="meta"><b>${t('颜色','Color')}</b><span class="inline-flex items-center gap-2"><i style="display:inline-block;width:8px;height:8px;min-width:8px;border-radius:50%;background:${colors[scene.color]||'#168AFF'}"></i>${scene.color} · ${colors[scene.color]||'#168AFF'}</span></div><div class="meta"><b>${t('节奏','Rhythm')}</b><span>${scene.rhythm}</span></div><div class="meta"><b>${t('效果类型','Effect Type')}</b><span>${scene.rhythmType}</span></div><div class="meta"><b>${t('参数','Parameters')}</b><span>${scene.params||'—'}</span></div></div>${notes?`<p class="text-sm text-gray-600 leading-6">${notes}</p>`:''}<div class="action-row"><button class="action primary copy">${t('复制参数','Copy Parameters')}</button><button class="action download">${t('下载代码','Download Code')}</button></div></div></article>`}).join('')}</div>`:`<div class="mt-5 rounded-2xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500">${t('该产业与 LED 形态暂无此类场景','No scenes are available for this industry and LED form.')}</div>`}</section>`;
-    }).join(''); requestAnimationFrame(animateAll);
+    cancelAnimationFrame(frame);
+    const scenes = LIGHTING_SCENES.filter(s => s.display === selected.form);
+    root.innerHTML = groups.map(([key, title, intro]) => {
+      const list = scenes.filter(s => s.scene === key);
+      return `<section class="glass-panel p-6 md:p-10 mb-8"><div class="flex justify-between items-start gap-4"><div><h2 class="text-2xl font-bold mb-3 text-gray-900">${title}</h2><p class="text-sm text-gray-600 leading-6">${key === 'ai' && selected.hardware === 'single' ? t('以单蓝色表达信息获取、思考分析、结果输出与用户语音交互。', 'Solid blue communicates input, analysis, result output, and user speech.') : intro}</p></div><span class="text-sm text-gray-500 whitespace-nowrap">${list.length} ${t('个场景','scenes')}</span></div><div class="effect-grid">${list.map(scene => {
+        const id = `detail-${scene.id}`, base = colorValue(scene), isGradient = scene.color === 'AI_GRADIENT' && gradient();
+        const color = isGradient ? 'linear-gradient(90deg,' + LIGHTING_AI_STOPS.join(',') + ')' : base;
+        return `<article class="effect-card" data-id="${scene.id}"><div class="effect-preview ${scene.scene === 'ai' ? 'ai-preview ai-' + selected.form : ''}" role="img" aria-label="${isEn ? scene.nameEn : scene.name} · ${formNames[selected.form]}">${selected.form === 'matrix' ? '<canvas width="220" height="220" class="matrix-canvas" style="width:150px;height:150px"></canvas>' : `<div class="${selected.form === 'line' ? 'pixel-line' : ''}">${Array.from({ length: selected.form === 'dot' ? 1 : 8 }, () => `<i class="pixel on" style="background:${base}"></i>`).join('')}</div>`}</div><div class="effect-body"><div class="flex justify-between gap-3"><div><h3 class="text-base font-semibold leading-6 mb-2 text-gray-900">${isEn ? scene.nameEn : scene.name}</h3><p class="text-sm text-gray-600 leading-6">${description(scene)}</p></div><button class="expand" aria-controls="${id}" aria-expanded="false" aria-label="${t('展开详情','Expand details')} · ${isEn ? scene.nameEn : scene.name}"><svg class="expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button></div></div><div class="effect-detail" id="${id}"><div class="meta-grid"><div class="meta"><b>${t('LED 形态','LED Form')}</b><span>${formNames[selected.form]}</span></div><div class="meta"><b>${t('颜色 / RGB','Color / RGB')}</b><span><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${color}"></i> ${isGradient ? t('红 → 橙 → 绿 → 蓝 → 紫','Red → Orange → Green → Blue → Purple') + '<br>' + LIGHTING_AI_STOPS.map(c => `<span class="rgb-value">RGB(${rgb(c).join(', ')})</span>`).join(' / ') : '<span class="rgb-value">' + base + ' · RGB(' + rgb(base).join(', ') + ')</span>'}</span></div><div class="meta"><b>${t('节奏','Rhythm')}</b><span>${scene.rhythm}</span></div><div class="meta"><b>${t('效果类型','Effect Type')}</b><span>${scene.rhythmType}</span></div><div class="meta"><b>${t('参数','Parameters')}</b><span>${sceneParams(scene)}</span></div></div><div class="action-row"><button class="action primary copy">${t('复制参数','Copy Parameters')}</button><button class="action download">${t('下载参数','Download Parameters')}</button></div></div></article>`;
+      }).join('')}</div></section>`;
+    }).join('');
+    const previews = [...root.querySelectorAll('.effect-card')].map(card => ({ card, scene: scenes.find(s => s.id === card.dataset.id), leds: [...card.querySelectorAll('.pixel')], ctx: card.querySelector('canvas')?.getContext('2d') }));
+    const start = performance.now();
+    const tick = now => {
+      const time = reduced.matches ? 400 : now - start;
+      for (const { card, scene, leds, ctx } of previews) {
+        const rect = card.getBoundingClientRect();
+        if (rect.bottom < 0 || rect.top > innerHeight) continue;
+        const p = params(scene.params), base = colorValue(scene);
+        const isAI = scene.scene === 'ai';
+        const frameAt = (i, count) => aiFrame(scene, p, time, i, count);
+        if (ctx) {
+          ctx.globalAlpha = 1; ctx.fillStyle = isAI ? '#000000' : '#05080E'; ctx.fillRect(0, 0, 220, 220);
+          for (let col = 0; col < 50; col++) {
+            const ai = isAI ? frameAt(col, 50) : null;
+            ctx.fillStyle = ai ? ai.color : base;
+            for (let row = 0; row < 50; row++) {
+              ctx.globalAlpha = ai ? ai.opacity : brightness(scene, p, time, col, 50, row);
+              const unit = 220 / 50, radius = isAI ? 4 * 220 / 750 : 1.15;
+              const x = col * unit + (isAI ? radius : 2.2), y = row * unit + (isAI ? radius : 2.2);
+              if (ai) {
+                if (ai.opacity * 255 < 10) continue;
+                const channels = ai.color.match(/\d+/g).map(Number);
+                const glow = ctx.createRadialGradient(x, y, 0, x, y, radius * 1.5);
+                glow.addColorStop(0, 'rgba(255,255,255,1)');
+                glow.addColorStop(.4, `rgba(${channels.join(',')},1)`);
+                glow.addColorStop(1, `rgba(${channels.map(v => v * .5).join(',')},.3)`);
+                ctx.fillStyle = glow;
+              }
+              ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+          ctx.globalAlpha = 1;
+        } else leds.forEach((led, i) => { const ai = isAI ? frameAt(i, leds.length) : null; led.style.animation = 'none'; led.style.opacity = ai ? ai.opacity : brightness(scene, p, time, i, leds.length); led.style.backgroundColor = ai ? ai.color : base;
+          if (ai) {
+            const channels = ai.color.match(/\d+/g).join(','), level = ai.opacity;
+            led.style.setProperty('--ai-glow', selected.form === 'dot' ? `0 0 12px rgba(${channels},${level * .8})` : level > .3 ? `0 0 ${Math.round(level * 8)}px rgba(${channels},${level * .6}),0 0 ${Math.round(level * 16)}px rgba(${channels},${level * .3})` : 'none');
+          }
+        });
+      }
+      if (!reduced.matches) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
   }
-  document.querySelectorAll('[data-selector]').forEach(group=>group.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;group.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));selected[group.dataset.selector]=b.dataset.value;render()}));
-  document.getElementById('effects-root').addEventListener('click',async e=>{const card=e.target.closest('.effect-card');if(!card)return;const scene=LIGHTING_SCENES.find(s=>s.id===card.dataset.id);const expand=e.target.closest('.expand');if(expand){card.classList.toggle('open');expand.setAttribute('aria-expanded',String(card.classList.contains('open')))}if(e.target.closest('.copy')){try{await navigator.clipboard.writeText(exportData(scene));const b=e.target.closest('.copy');b.textContent=t('已复制','Copied');setTimeout(()=>b.textContent=t('复制参数','Copy Parameters'),1200)}catch(_){}}if(e.target.closest('.download')){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportData(scene)],{type:'application/json'}));a.download=`haier-light-${scene.id}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}});
+  document.querySelectorAll('[data-selector]').forEach(group => {
+    group.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.classList.contains('active'))));
+    group.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; group.querySelectorAll('button').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', String(x === b)); }); selected[group.dataset.selector] = b.dataset.value; render(); });
+  });
+  root.addEventListener('click', async e => {
+    const card = e.target.closest('.effect-card'); if (!card) return;
+    const scene = LIGHTING_SCENES.find(s => s.id === card.dataset.id), expand = e.target.closest('.expand');
+    if (expand) { card.classList.toggle('open'); expand.setAttribute('aria-expanded', String(card.classList.contains('open'))); }
+    const copy = e.target.closest('.copy');
+    if (copy) { try { await navigator.clipboard.writeText(exportData(scene)); copy.textContent = t('已复制','Copied'); } catch { copy.textContent = t('复制失败，请下载参数','Copy failed; download parameters'); } }
+    if (e.target.closest('.download')) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([exportData(scene)], { type: 'application/json' })); a.download = `haier-light-${scene.id}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+  });
+  reduced.addEventListener('change', render);
+  document.getElementById('main-content').addEventListener('scroll', () => { if (reduced.matches) render(); }, { passive: true });
   render();
 })();

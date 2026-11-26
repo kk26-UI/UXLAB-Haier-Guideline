@@ -7,6 +7,14 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        @font-face {
+            font-family: 'FZLanTingHei';
+            src: url('assets/fonts/FZLanTingHei-Regular.ttf') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+        #linear-adaptation li::marker { font-family: 'FZLanTingHei', sans-serif; font-weight: 400; }
         :root { --brand-primary:#2283E2; --brand-light:#E5F0FF; --text-main:#1D1D1F; --text-secondary:#86868B; --glass-bg:rgba(255,255,255,.68); --glass-border:rgba(255,255,255,.5); }
         body { font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; background:#F5F7FA; color:var(--text-main); overflow-x:hidden; }
         .aura-background { position:fixed; inset:0; z-index:-1; overflow:hidden; background:#F4F7FB; }
@@ -16,6 +24,7 @@
         .aura-blob-3 { top:40%; left:60%; width:40vw; height:40vw; background:#E8F4FF; animation-delay:-10s; }
         @keyframes float { 0%{transform:translate(0,0) scale(1)} 100%{transform:translate(10%,15%) scale(1.1)} }
         .glass-panel { background:var(--glass-bg); backdrop-filter:blur(24px); -webkit-backdrop-filter:blur(24px); border:1px solid var(--glass-border); box-shadow:0 8px 32px rgba(0,0,0,.04); border-radius:24px; }
+        .glass-panel.icon-example-flat { box-shadow:none; }
         .haier-logo-container { display:flex; align-items:center; justify-content:center; background:#2283E2; color:#fff; font-family:Arial,Helvetica,sans-serif; font-weight:bold; border-radius:8px; }
         .icon-tabs { display:flex; gap:32px; overflow-x:auto; border-bottom:1px solid #E5E6EB; scrollbar-width:none; }
         .icon-tabs::-webkit-scrollbar { display:none; }
@@ -52,9 +61,6 @@
         .icon-filter-empty { grid-column:1/-1; padding:40px 20px; color:#86909C; text-align:center; border-right:1px solid #E5E6EB; border-bottom:1px solid #E5E6EB; }
         .icon-library[hidden], .icon-search-results[hidden] { display:none !important; }
         @media (max-width:900px) { .icon-filter-bar { grid-template-columns:1fr; gap:12px; } }
-        .weather-library-wrap { overflow-x:auto; }
-        .weather-library { min-width:960px; display:grid; grid-template-columns:repeat(15,minmax(64px,1fr)); border-top:1px solid #E5E6EB; border-left:1px solid #E5E6EB; background:rgba(255,255,255,.45); }
-        .weather-library .icon-slot { min-height:82px; }
         .rule-row:last-child { border-bottom:0; }
         .color-section-title { font-size:24px; line-height:1.4; font-weight:400; color:#111827; }
         .baseline-table { width:100%; border-collapse:separate; border-spacing:0; font-size:14px; }
@@ -146,7 +152,6 @@
                     <button class="icon-tab" type="button" role="tab" aria-selected="false" aria-controls="wireframe-pane" data-icon-tab="wireframe" data-i18n-zh="线框图标" data-i18n-en="Wireframe Icons">线框图标</button>
                     <button class="icon-tab" type="button" role="tab" aria-selected="false" aria-controls="filled-pane" data-icon-tab="filled" data-i18n-zh="面性图标" data-i18n-en="Filled Icons">面性图标</button>
                     <button class="icon-tab" type="button" role="tab" aria-selected="false" aria-controls="color-pane" data-icon-tab="color" data-i18n-zh="实物图标" data-i18n-en="Object Icons">实物图标</button>
-                    <button class="icon-tab" type="button" role="tab" aria-selected="false" aria-controls="weather-pane" data-icon-tab="weather" data-i18n-zh="天气图标" data-i18n-en="Weather Icons">天气图标</button>
                 </nav>
 
                 <div id="linear-pane" class="icon-pane active" role="tabpanel" data-icon-pane="linear">
@@ -174,22 +179,43 @@
                         </div>
                     </section>
 
-                    <section class="mb-16">
-                        <h2 class="text-2xl font-bold mb-3 text-gray-900" data-i18n-zh="构图" data-i18n-en="Composition">构图</h2>
-                        <p class="text-gray-500 mb-6 text-sm leading-relaxed" data-i18n-zh="根据主体形态选择标准、圆形、垂直或水平网格，并统一处理复合语义。" data-i18n-en="Choose a standard, circular, vertical, or horizontal grid based on the silhouette and handle compound meaning consistently.">根据主体形态选择标准、圆形、垂直或水平网格，并统一处理复合语义。</p>
-                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-                            <div class="glass-panel p-5 text-center"><div class="aspect-square rounded-xl border border-dashed border-gray-300 flex items-center justify-center mb-4"><div class="w-2/3 h-2/3 rounded-xl border-4 border-gray-300"></div></div><p class="text-sm font-medium" data-i18n-zh="标准" data-i18n-en="Standard">标准</p></div>
-                            <div class="glass-panel p-5 text-center"><div class="aspect-square rounded-xl border border-dashed border-gray-300 flex items-center justify-center mb-4"><div class="w-2/3 h-2/3 rounded-full border-4 border-gray-300"></div></div><p class="text-sm font-medium" data-i18n-zh="圆形" data-i18n-en="Circular">圆形</p></div>
-                            <div class="glass-panel p-5 text-center"><div class="aspect-square rounded-xl border border-dashed border-gray-300 flex items-center justify-center mb-4"><div class="w-1/2 h-3/4 rounded-xl border-4 border-gray-300"></div></div><p class="text-sm font-medium" data-i18n-zh="垂直" data-i18n-en="Vertical">垂直</p></div>
-                            <div class="glass-panel p-5 text-center"><div class="aspect-square rounded-xl border border-dashed border-gray-300 flex items-center justify-center mb-4"><div class="w-3/4 h-1/2 rounded-xl border-4 border-gray-300"></div></div><p class="text-sm font-medium" data-i18n-zh="水平" data-i18n-en="Horizontal">水平</p></div>
+                    <section id="linear-adaptation" class="glass-panel p-6 sm:p-10 mb-16" aria-labelledby="linear-adaptation-title">
+                        <h2 id="linear-adaptation-title" class="text-2xl font-bold mb-6 text-gray-900" data-i18n-zh="适配原则" data-i18n-en="Adaptation Principles">适配原则</h2>
+                        <ol class="list-decimal pl-5 space-y-5 text-sm text-gray-500 leading-relaxed">
+                            <li class="pl-2" data-i18n-zh="由于面性填充会显著增加图形的视觉重量，为维持状态切换前后的视觉平衡，面性图标的外部轮廓需整体向内收缩1个网格单位。" data-i18n-en="Filled shapes significantly increase an icon’s visual weight. To maintain visual balance between states, inset the entire outer contour of the filled icon by 1 grid unit.">由于面性填充会显著增加图形的视觉重量，为维持状态切换前后的视觉平衡，面性图标的外部轮廓需整体向内收缩1个网格单位。</li>
+                            <li class="pl-2" data-i18n-zh="与外轮廓的处理逻辑相反，为避免面性填充压迫负性形状导致细节粘连，图标内部的负空间需整体放大0.5个网格单位，以维持图形内部的通透性。" data-i18n-en="In contrast to the outer contour, expand the icon’s internal negative space by 0.5 grid units to prevent the fill from crowding negative shapes and merging details, preserving openness within the icon.">与外轮廓的处理逻辑相反，为避免面性填充压迫负性形状导致细节粘连，图标内部的负空间需整体放大0.5个网格单位，以维持图形内部的通透性。</li>
+                            <li class="pl-2" data-i18n-zh="当附属角标同步转换为面性状态时，需严格遵循主图标的视觉补偿原则，将其外围整体向内收缩1个网格单位。" data-i18n-en="When an attached badge also changes to a filled state, follow the main icon’s visual compensation principle and inset its entire outer contour by 1 grid unit.">当附属角标同步转换为面性状态时，需严格遵循主图标的视觉补偿原则，将其外围整体向内收缩1个网格单位。</li>
+                            <li class="pl-2" data-i18n-zh="为确保附属角标的独立识别度与边缘锐利度，角标与主图标之间必须设定并保持1个网格单位的绝对安全间距。" data-i18n-en="To ensure the attached badge remains independently recognizable with crisp edges, establish and maintain an absolute safe gap of 1 grid unit between the badge and the main icon.">为确保附属角标的独立识别度与边缘锐利度，角标与主图标之间必须设定并保持1个网格单位的绝对安全间距。</li>
+                            <li class="pl-2" data-i18n-zh="针对特殊几何形态导致的物理尺寸与视觉感知不符的情况，需进行微调。最终定稿以人眼感知的视觉体量一致性为最高标准。" data-i18n-en="Fine-tune special geometric shapes when physical dimensions and visual perception do not align. The final design should prioritize consistency in perceived visual volume.">针对特殊几何形态导致的物理尺寸与视觉感知不符的情况，需进行微调。最终定稿以人眼感知的视觉体量一致性为最高标准。</li>
+                        </ol>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+                            <figure class="example-card">
+                                <div class="bg-black p-6 flex items-center justify-center" style="min-height:180px;"><img src="assets/examples/iconography/linear-filled-badge-adaptation.png" width="204" height="101" class="max-w-full h-auto" alt="主图标与附属角标的面性适配示意" data-i18n-alt-zh="主图标与附属角标的面性适配示意" data-i18n-alt-en="Filled-state adaptation of the main icon and attached badge"></div>
+                                <figcaption class="p-5 text-sm text-gray-500" data-i18n-zh="主图标与附属角标的面性适配示意" data-i18n-en="Filled-state adaptation of the main icon and attached badge">主图标与附属角标的面性适配示意</figcaption>
+                            </figure>
+                            <figure class="example-card">
+                                <div class="bg-black p-6 flex items-center justify-center" style="min-height:180px;"><img src="assets/examples/iconography/linear-filled-negative-space.png" width="204" height="101" class="max-w-full h-auto" alt="外轮廓与内部负空间的面性适配示意" data-i18n-alt-zh="外轮廓与内部负空间的面性适配示意" data-i18n-alt-en="Filled-state adaptation of the outer contour and internal negative space"></div>
+                                <figcaption class="p-5 text-sm text-gray-500" data-i18n-zh="外轮廓与内部负空间的面性适配示意" data-i18n-en="Filled-state adaptation of the outer contour and internal negative space">外轮廓与内部负空间的面性适配示意</figcaption>
+                            </figure>
                         </div>
                     </section>
 
-                    <section class="mb-16">
+                    <section class="glass-panel p-6 sm:p-10 mb-16">
+                        <h2 class="text-2xl font-bold mb-3 text-gray-900" data-i18n-zh="构图" data-i18n-en="Composition">构图</h2>
+                        <p class="text-gray-500 mb-6 text-sm leading-relaxed" data-i18n-zh="根据主体形态选择标准、圆形、垂直或水平网格，并统一处理复合语义。" data-i18n-en="Choose a standard, circular, vertical, or horizontal grid based on the silhouette and handle compound meaning consistently.">根据主体形态选择标准、圆形、垂直或水平网格，并统一处理复合语义。</p>
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                            <div class="glass-panel icon-example-flat p-5 text-center"><div class="aspect-square rounded-xl border border-dashed border-gray-300 flex items-center justify-center mb-4"><div class="w-2/3 h-2/3 rounded-xl border-4 border-gray-300"></div></div><p class="text-sm font-medium" data-i18n-zh="标准" data-i18n-en="Standard">标准</p></div>
+                            <div class="glass-panel icon-example-flat p-5 text-center"><div class="aspect-square rounded-xl border border-dashed border-gray-300 flex items-center justify-center mb-4"><div class="w-2/3 h-2/3 rounded-full border-4 border-gray-300"></div></div><p class="text-sm font-medium" data-i18n-zh="圆形" data-i18n-en="Circular">圆形</p></div>
+                            <div class="glass-panel icon-example-flat p-5 text-center"><div class="aspect-square rounded-xl border border-dashed border-gray-300 flex items-center justify-center mb-4"><div class="w-1/2 h-3/4 rounded-xl border-4 border-gray-300"></div></div><p class="text-sm font-medium" data-i18n-zh="垂直" data-i18n-en="Vertical">垂直</p></div>
+                            <div class="glass-panel icon-example-flat p-5 text-center"><div class="aspect-square rounded-xl border border-dashed border-gray-300 flex items-center justify-center mb-4"><div class="w-3/4 h-1/2 rounded-xl border-4 border-gray-300"></div></div><p class="text-sm font-medium" data-i18n-zh="水平" data-i18n-en="Horizontal">水平</p></div>
+                        </div>
+                    </section>
+
+                    <section class="glass-panel p-6 sm:p-10 mb-16">
                         <h2 class="text-2xl font-bold mb-3 text-gray-900" data-i18n-zh="辅助符号布局" data-i18n-en="Secondary Symbol Placement">辅助符号布局</h2>
                         <p class="text-gray-500 mb-6 text-sm leading-relaxed" data-i18n-zh="辅助符号建议为主符号尺寸的 1/4，默认位于右下角；其面积不得超过主符号的一半，也不得遮挡主体识别特征。" data-i18n-en="Secondary symbols should be one quarter of the main symbol and placed at the bottom right. Their area must not exceed half of the main symbol or obscure defining features.">辅助符号建议为主符号尺寸的 1/4，默认位于右下角；其面积不得超过主符号的一半，也不得遮挡主体识别特征。</p>
                         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                            <div class="glass-panel p-5 text-center">
+                            <div class="glass-panel icon-example-flat p-5 text-center">
                                 <div class="aspect-square rounded-xl border border-dashed border-gray-300 flex items-center justify-center mb-4">
                                     <div class="relative w-2/3 h-2/3 border-4 border-gray-300">
                                         <div class="absolute -right-1 -bottom-1 border-2 border-red-500 bg-red-50" style="width:calc(50% + 4px);height:calc(50% + 4px);"></div>
@@ -199,6 +225,34 @@
                             </div>
                         </div>
                     </section>
+
+                    <section id="linear-cultural-adaptation" class="glass-panel p-6 sm:p-10 mb-16" aria-labelledby="linear-cultural-adaptation-title">
+                        <h2 id="linear-cultural-adaptation-title" class="text-2xl font-bold mb-3 text-gray-900" data-i18n-zh="文化与地域适配" data-i18n-en="Cultural and Regional Adaptation">文化与地域适配</h2>
+                        <p class="text-gray-500 mb-6 text-sm leading-relaxed" data-i18n-zh="图标应尊重目标国家或地区的宗教信仰、文化习俗与群体差异。当既有图形可能引发误解、冒犯或歧视联想时，可在保留功能语义的前提下，对图标进行调整或替换。" data-i18n-en="Icons should respect religious beliefs, cultural practices, and differences among communities in the target country or region. When a graphic may cause misunderstanding, offense, or discriminatory associations, it may be adapted or replaced while preserving its functional meaning.">图标应尊重目标国家或地区的宗教信仰、文化习俗与群体差异。当既有图形可能引发误解、冒犯或歧视联想时，可在保留功能语义的前提下，对图标进行调整或替换。</p>
+                        <div class="divide-y divide-gray-200">
+                            <article class="grid grid-cols-1 md:grid-cols-[160px_1fr] gap-3 md:gap-10 py-6">
+                                <h3 class="text-sm font-semibold text-gray-900" data-i18n-zh="宗教与文化语境" data-i18n-en="Religious and Cultural Context">宗教与文化语境</h3>
+                                <p class="text-sm text-gray-500 leading-relaxed" data-i18n-zh="审慎使用带有宗教、仪式或特定文化含义的符号。若图形在目标市场存在禁忌或容易产生非预期联想，可改用含义清晰、符合当地语境的表达。" data-i18n-en="Use symbols with religious, ritual, or specific cultural meanings with care. If a graphic conflicts with local sensitivities or creates unintended associations in the target market, use a clear alternative appropriate to that context.">审慎使用带有宗教、仪式或特定文化含义的符号。若图形在目标市场存在禁忌或容易产生非预期联想，可改用含义清晰、符合当地语境的表达。</p>
+                            </article>
+                            <article class="grid grid-cols-1 md:grid-cols-[160px_1fr] gap-3 md:gap-10 py-6">
+                                <h3 class="text-sm font-semibold text-gray-900" data-i18n-zh="人物与身份表达" data-i18n-en="People and Identity">人物与身份表达</h3>
+                                <p class="text-sm text-gray-500 leading-relaxed" data-i18n-zh="如目标市场对婴儿头像或人物头像的使用存在明确限制，可采用与功能对应的物品或抽象符号。避免通过肤色、面部特征、服饰或姿态强化种族、民族、性别等刻板印象，或传达贬损、排斥含义。" data-i18n-en="Where the target market has explicit restrictions on baby or human head icons, use objects or abstract symbols that convey the same function. Avoid skin tones, facial features, clothing, or poses that reinforce racial, ethnic, gender, or other stereotypes, or convey disparagement or exclusion.">如目标市场对婴儿头像或人物头像的使用存在明确限制，可采用与功能对应的物品或抽象符号。避免通过肤色、面部特征、服饰或姿态强化种族、民族、性别等刻板印象，或传达贬损、排斥含义。</p>
+                            </article>
+                            <article class="grid grid-cols-1 md:grid-cols-[160px_1fr] gap-3 md:gap-10 py-6">
+                                <h3 class="text-sm font-semibold text-gray-900" data-i18n-zh="饮食与食材表达" data-i18n-en="Food and Ingredients">饮食与食材表达</h3>
+                                <p class="text-sm text-gray-500 leading-relaxed" data-i18n-zh="涉及肉类、动物或其他食材时，应结合目标市场的饮食习惯与宗教禁忌选择图形。通用烹饪功能可采用餐具、容器或烹饪方式等表达；若功能明确指向某类食材，应保留准确的类别识别，不得以其他食材替代而造成误导。" data-i18n-en="Choose graphics for meat, animals, and other ingredients in light of dietary practices and religious sensitivities in the target market. Generic cooking functions may use utensils, cookware, or cooking methods. If a function refers to a specific ingredient category, preserve accurate identification rather than substituting another ingredient and misleading users.">涉及肉类、动物或其他食材时，应结合目标市场的饮食习惯与宗教禁忌选择图形。通用烹饪功能可采用餐具、容器或烹饪方式等表达；若功能明确指向某类食材，应保留准确的类别识别，不得以其他食材替代而造成误导。</p>
+                            </article>
+                            <article class="grid grid-cols-1 md:grid-cols-[160px_1fr] gap-3 md:gap-10 py-6">
+                                <h3 class="text-sm font-semibold text-gray-900" data-i18n-zh="语义与视觉一致" data-i18n-en="Semantic and Visual Consistency">语义与视觉一致</h3>
+                                <p class="text-sm text-gray-500 leading-relaxed" data-i18n-zh="适配应优先调整可能引发冲突的图形元素，保留原有功能、状态与操作含义。替代图标仍需遵循统一的网格、线宽、圆角、视觉重量和辅助符号布局规范，必要时辅以本地化文字说明。" data-i18n-en="Prioritize adapting the graphic elements that cause conflict while preserving the original function, state, and action. Replacement icons must follow the same grid, stroke weight, corner radii, visual weight, and secondary symbol placement rules. Add localized text where needed.">适配应优先调整可能引发冲突的图形元素，保留原有功能、状态与操作含义。替代图标仍需遵循统一的网格、线宽、圆角、视觉重量和辅助符号布局规范，必要时辅以本地化文字说明。</p>
+                            </article>
+                            <article class="grid grid-cols-1 md:grid-cols-[160px_1fr] gap-3 md:gap-10 py-6">
+                                <h3 class="text-sm font-semibold text-gray-900" data-i18n-zh="按目标市场验证" data-i18n-en="Validate for the Target Market">按目标市场验证</h3>
+                                <p class="text-sm text-gray-500 leading-relaxed" data-i18n-zh="适配应以具体国家或地区、使用场景及当地用户反馈为依据，不将同一宗教、文化或族群视为具有完全一致的偏好。发布前验证替代图标的可理解性，并记录适用市场与替换关系，便于后续维护。" data-i18n-en="Base adaptations on the specific country or region, usage context, and feedback from local users. Do not assume that everyone within a religion, culture, or community shares identical preferences. Validate that replacement icons are understandable before release, and record their applicable markets and mappings for maintenance.">适配应以具体国家或地区、使用场景及当地用户反馈为依据，不将同一宗教、文化或族群视为具有完全一致的偏好。发布前验证替代图标的可理解性，并记录适用市场与替换关系，便于后续维护。</p>
+                            </article>
+                        </div>
+                    </section>
+
                 </div>
 
                 <div id="wireframe-pane" class="icon-pane" role="tabpanel" data-icon-pane="wireframe" hidden>
@@ -338,17 +392,6 @@
                             <div><h3 class="text-base font-medium text-gray-900 mb-4" data-i18n-zh="造型与材质" data-i18n-en="Form and Material">造型与材质</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><article class="example-card"><div class="example-label do">Do</div><div class="aspect-[4/3] p-5 flex items-center justify-center"><img src="assets/examples/iconography/color-icon-do-material.png" alt="统一造型与材质正确示例"></div><p class="px-5 pb-5 text-sm text-gray-500" data-i18n-zh="保持圆润造型、克制反射与统一材质语言。" data-i18n-en="Keep rounded forms, restrained reflections, and consistent materials.">保持圆润造型、克制反射与统一材质语言。</p></article><article class="example-card"><div class="example-label dont">Don't</div><div class="aspect-[4/3] p-5 flex items-center justify-center"><img src="assets/examples/iconography/color-icon-error-style.png" alt="风格变化错误示例"></div><p class="px-5 pb-5 text-sm text-gray-500" data-i18n-zh="不要混用不同风格或制造不真实的材质。" data-i18n-en="Do not mix styles or create unrealistic materials.">不要混用不同风格或制造不真实的材质。</p></article></div></div>
                             <div><h3 class="text-base font-medium text-gray-900 mb-4" data-i18n-zh="色彩表达" data-i18n-en="Color Expression">色彩表达</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><article class="example-card"><div class="example-label do">Do</div><div class="aspect-[4/3] p-5 flex items-center justify-center"><img src="assets/examples/iconography/color-icon-do-color.png" alt="克制色彩正确示例"></div><p class="px-5 pb-5 text-sm text-gray-500" data-i18n-zh="使用品牌色板控制主色、辅助色与高光层级。" data-i18n-en="Use the brand palette to control primary, secondary, and highlight colors.">使用品牌色板控制主色、辅助色与高光层级。</p></article><article class="example-card"><div class="example-label dont">Don't</div><div class="aspect-[4/3] p-5 flex items-center justify-center"><img src="assets/examples/iconography/color-icon-error-saturation.png" alt="色彩饱和度错误示例"></div><p class="px-5 pb-5 text-sm text-gray-500" data-i18n-zh="不要使用过高饱和度或互相争抢的颜色。" data-i18n-en="Do not use excessive saturation or competing colors.">不要使用过高饱和度或互相争抢的颜色。</p></article></div></div>
                             <div><h3 class="text-base font-medium text-gray-900 mb-4" data-i18n-zh="构图与透视" data-i18n-en="Composition and Perspective">构图与透视</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><article class="example-card"><div class="example-label do">Do</div><div class="aspect-[4/3] p-5 flex items-center justify-center"><img src="assets/examples/iconography/color-icon-do-perspective.png" alt="稳定透视正确示例"></div><p class="px-5 pb-5 text-sm text-gray-500" data-i18n-zh="主体与画面保持平行，同一品类采用一致视角。" data-i18n-en="Keep the subject parallel to the canvas and use one view per category.">主体与画面保持平行，同一品类采用一致视角。</p></article><article class="example-card"><div class="example-label dont">Don't</div><div class="aspect-[4/3] p-5 flex items-center justify-center"><img src="assets/examples/iconography/color-icon-error-perspective.png" alt="透视变化错误示例"></div><p class="px-5 pb-5 text-sm text-gray-500" data-i18n-zh="不要使用夸张透视或在同组中切换视角。" data-i18n-en="Do not use exaggerated perspective or change views within a set.">不要使用夸张透视或在同组中切换视角。</p></article></div></div>
-                        </div>
-                    </section>
-                </div>
-
-                <div id="weather-pane" class="icon-pane" role="tabpanel" data-icon-pane="weather" hidden>
-                    <section class="mb-16">
-                        <h2 class="text-2xl font-bold mb-3 text-gray-900" data-i18n-zh="天气图标库" data-i18n-en="Weather Icon Library">天气图标库</h2>
-                        <p class="text-gray-500 mb-8 text-sm leading-relaxed" data-i18n-zh="天气图标用于环境与气象信息表达，应保持统一的光源方向、体积关系、材质细节和色彩层级。每组预留三排，每排 15 个位置。" data-i18n-en="Weather icons communicate environmental and meteorological information with consistent lighting, volume, material detail, and color hierarchy. Each group reserves three rows of fifteen slots.">天气图标用于环境与气象信息表达，应保持统一的光源方向、体积关系、材质细节和色彩层级。每组预留三排，每排 15 个位置。</p>
-                        <div class="space-y-10">
-                            <div><h3 class="text-sm font-semibold text-gray-900 mb-4" data-i18n-zh="天气图标组 01" data-i18n-en="Weather Icon Group 01">天气图标组 01</h3><div class="weather-library-wrap"><div class="weather-library" data-icon-library="weather-1" data-count="45"></div></div></div>
-                            <div><h3 class="text-sm font-semibold text-gray-900 mb-4" data-i18n-zh="天气图标组 02" data-i18n-en="Weather Icon Group 02">天气图标组 02</h3><div class="weather-library-wrap"><div class="weather-library" data-icon-library="weather-2" data-count="45"></div></div></div>
                         </div>
                     </section>
                 </div>
