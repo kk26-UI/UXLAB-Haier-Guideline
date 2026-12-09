@@ -143,7 +143,7 @@
 
                 <section class="mb-12">
                     <h1 class="text-4xl md:text-5xl font-bold tracking-tight mb-4 text-gray-900" data-i18n-zh="图标" data-i18n-en="Iconography">图标</h1>
-                    <p class="text-lg text-text-secondary max-w-3xl leading-relaxed" data-i18n-zh="系统图标用于统一功能表达、状态反馈和跨设备识别，确保不同尺寸与表现形式下保持清晰一致。" data-i18n-en="System icons unify functional expression, status feedback, and cross-device recognition while remaining clear and consistent across sizes and styles.">系统图标用于统一功能表达、状态反馈和跨设备识别，确保不同尺寸与表现形式下保持清晰一致。</p>
+                    <p class="text-lg text-text-secondary max-w-3xl leading-relaxed" data-i18n-zh="图标用于统一功能表达、状态反馈和跨设备识别，确保不同尺寸与表现形式下保持清晰一致。" data-i18n-en="Icons unify functional expression, status feedback, and cross-device recognition while remaining clear and consistent across sizes and styles.">图标用于统一功能表达、状态反馈和跨设备识别，确保不同尺寸与表现形式下保持清晰一致。</p>
                 </section>
                 <div class="mb-8" aria-hidden="true"></div>
 
@@ -165,6 +165,41 @@
                         </div>
                         <div class="linear-library-wrap"><div class="icon-library" data-icon-library="linear" data-count="40"></div></div>
                     </section>
+
+                    <section id="linear-adjustment-boundaries" class="glass-panel p-6 sm:p-10 mb-16" aria-labelledby="linear-adjustment-title">
+                        <h2 id="linear-adjustment-title" class="text-2xl font-bold mb-3 text-gray-900" data-i18n-zh="调整边界" data-i18n-en="Adjustment Boundaries">调整边界</h2>
+                        <p class="text-sm text-gray-500 leading-relaxed mb-6" data-i18n-zh="线性图标的主色蓝色为固定项，辅助色为可调整项。颜色调整应限定在对应区域内，不得改变主辅色关系与功能含义。" data-i18n-en="For linear icons, the primary blue is fixed and secondary colors may change. Color changes must stay within their designated areas and preserve color hierarchy and functional meaning.">线性图标的主色蓝色为固定项，辅助色为可调整项。颜色调整应限定在对应区域内，不得改变主辅色关系与功能含义。</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <article class="example-card p-6">
+                                <h3 class="text-base font-semibold text-gray-900 mb-5" data-i18n-zh="不可调整" data-i18n-en="Cannot change">不可调整</h3>
+                                <ul class="space-y-5 text-sm text-gray-500 leading-relaxed">
+                                    <li>
+                                        <h4 class="font-medium text-gray-900 mb-2" data-i18n-zh="主色蓝色" data-i18n-en="Primary blue">主色蓝色</h4>
+                                        <div class="leading-relaxed" data-i18n-zh="主色蓝色必须保持规范色值，不得因主题、渠道或个人偏好替换为其他颜色。辅助色不得覆盖或替代主色区域。" data-i18n-en="The primary blue must retain its specified color value. Do not replace it for a theme, channel, or personal preference. Secondary colors must not cover or replace primary-color areas.">主色蓝色必须保持规范色值，不得因主题、渠道或个人偏好替换为其他颜色。辅助色不得覆盖或替代主色区域。</div>
+                                    </li>
+                                    <li>
+                                        <h4 class="font-medium text-gray-900 mb-2" data-i18n-zh="基础构造规范" data-i18n-en="Construction rules">基础构造规范</h4>
+                                        <div class="leading-relaxed" data-i18n-zh="网格、标准线宽、圆角及安全区域须遵循现有规范，不得随意拉伸轮廓、改变比例或破坏关键识别特征。" data-i18n-en="Follow the existing grid, standard stroke weight, corner radius, and safe-area rules. Do not arbitrarily stretch the silhouette, alter proportions, or compromise defining features.">网格、标准线宽、圆角及安全区域须遵循现有规范，不得随意拉伸轮廓、改变比例或破坏关键识别特征。</div>
+                                    </li>
+                                </ul>
+                            </article>
+                            <article class="example-card p-6">
+                                <h3 class="text-base font-semibold text-gray-900 mb-5" data-i18n-zh="可调整" data-i18n-en="Can change">可调整</h3>
+                                <ul class="space-y-5 text-sm text-gray-500 leading-relaxed">
+                                    <li>
+                                        <h4 class="font-medium text-gray-900 mb-2" data-i18n-zh="辅助色" data-i18n-en="Secondary colors">辅助色</h4>
+                                        <div class="leading-relaxed" data-i18n-zh="可根据产品品类、场景或主题，在颜色规范的色板范围内调整辅助色。同组图标应保持一致的配色逻辑；承担状态含义的颜色仍须遵循对应语义。" data-i18n-en="Secondary colors may adapt to the product category, context, or theme within the guideline palette. Use consistent color logic within a set, and preserve the meaning of colors that communicate states.">可根据产品品类、场景或主题，在颜色规范的色板范围内调整辅助色。同组图标应保持一致的配色逻辑；承担状态含义的颜色仍须遵循对应语义。</div>
+                                    </li>
+                                    <li>
+                                        <h4 class="font-medium text-gray-900 mb-2" data-i18n-zh="使用尺寸" data-i18n-en="Display size">使用尺寸</h4>
+                                        <div class="leading-relaxed" data-i18n-zh="可根据界面空间等比缩放，缩放后须检查线条、负空间和辅助符号在实际显示尺寸下是否清晰。" data-i18n-en="Scale proportionally to fit the interface. Check that strokes, negative space, and secondary symbols remain clear at the actual display size.">可根据界面空间等比缩放，缩放后须检查线条、负空间和辅助符号在实际显示尺寸下是否清晰。</div>
+                                    </li>
+                                </ul>
+                            </article>
+                        </div>
+                        <p class="text-sm text-gray-500 leading-relaxed mt-6" data-i18n-zh="涉及文化与地域差异时，可按“文化与地域适配”原则调整或替换图形；替代图标仍须遵守本节的固定颜色与基础构造规范。" data-i18n-en="For cultural or regional differences, adapt or replace the graphic according to Cultural and Regional Adaptation. Replacement icons must still follow the fixed-color and construction rules in this section.">涉及文化与地域差异时，可按“文化与地域适配”原则调整或替换图形；替代图标仍须遵守本节的固定颜色与基础构造规范。</p>
+                    </section>
+
 
                     <section class="glass-panel p-6 sm:p-10 mb-16">
                         <h2 class="text-2xl font-bold mb-3 text-gray-900" data-i18n-zh="线性图标网格系统" data-i18n-en="Linear Icon Grid System">线性图标网格系统</h2>
@@ -266,6 +301,40 @@
                         </div>
                         <div class="wireframe-library-wrap"><div class="icon-library" data-icon-library="wireframe" data-count="30"></div></div>
                     </section>
+
+                    <section id="wireframe-adjustment-boundaries" class="glass-panel p-6 sm:p-10 mb-16" aria-labelledby="wireframe-adjustment-title">
+                        <h2 id="wireframe-adjustment-title" class="text-2xl font-bold mb-3 text-gray-900" data-i18n-zh="调整边界" data-i18n-en="Adjustment Boundaries">调整边界</h2>
+                        <p class="text-sm text-gray-500 leading-relaxed mb-6" data-i18n-zh="线框图标以白色边框保持统一识别，以局部装饰表达差异。白色边框不可调整，装饰色可在规范范围内调整。" data-i18n-en="Wireframe icons retain consistent recognition through white outlines, with local decoration providing variation. White outlines are fixed; decorative colors may change within the guidelines.">线框图标以白色边框保持统一识别，以局部装饰表达差异。白色边框不可调整，装饰色可在规范范围内调整。</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <article class="example-card p-6">
+                                <h3 class="text-base font-semibold text-gray-900 mb-5" data-i18n-zh="不可调整" data-i18n-en="Cannot change">不可调整</h3>
+                                <ul class="space-y-5 text-sm text-gray-500 leading-relaxed">
+                                    <li>
+                                        <h4 class="font-medium text-gray-900 mb-2" data-i18n-zh="白色边框" data-i18n-en="White outlines">白色边框</h4>
+                                        <div class="leading-relaxed" data-i18n-zh="主体白色边框必须保持白色，不得改为蓝色、装饰色或其他颜色，也不得用装饰色覆盖边框。" data-i18n-en="The main white outline must remain white. Do not recolor it blue, use a decorative or other color, or cover it with decorative color.">主体白色边框必须保持白色，不得改为蓝色、装饰色或其他颜色，也不得用装饰色覆盖边框。</div>
+                                    </li>
+                                    <li>
+                                        <h4 class="font-medium text-gray-900 mb-2" data-i18n-zh="主体形态与边框结构" data-i18n-en="Main form and outline structure">主体形态与边框结构</h4>
+                                        <div class="leading-relaxed" data-i18n-zh="保留主体轮廓、比例、朝向、标准线宽和圆角。装饰不得遮挡关键结构、破坏边框连续性或改变功能识别。" data-i18n-en="Preserve the main silhouette, proportions, orientation, standard stroke weight, and corner radii. Decoration must not obscure key structure, interrupt the outline, or change functional recognition.">保留主体轮廓、比例、朝向、标准线宽和圆角。装饰不得遮挡关键结构、破坏边框连续性或改变功能识别。</div>
+                                    </li>
+                                </ul>
+                            </article>
+                            <article class="example-card p-6">
+                                <h3 class="text-base font-semibold text-gray-900 mb-5" data-i18n-zh="可调整" data-i18n-en="Can change">可调整</h3>
+                                <ul class="space-y-5 text-sm text-gray-500 leading-relaxed">
+                                    <li>
+                                        <h4 class="font-medium text-gray-900 mb-2" data-i18n-zh="装饰色" data-i18n-en="Decorative colors">装饰色</h4>
+                                        <div class="leading-relaxed" data-i18n-zh="可根据品类、场景或主题，在颜色规范的色板范围内调整局部线条装饰或色块装饰的颜色；同组图标应保持一致的配色逻辑。" data-i18n-en="Colors of local decorative lines or patches may adapt to the category, context, or theme within the guideline palette. Keep color logic consistent within a set.">可根据品类、场景或主题，在颜色规范的色板范围内调整局部线条装饰或色块装饰的颜色；同组图标应保持一致的配色逻辑。</div>
+                                    </li>
+                                    <li>
+                                        <h4 class="font-medium text-gray-900 mb-2" data-i18n-zh="局部装饰细节" data-i18n-en="Local decorative details">局部装饰细节</h4>
+                                        <div class="leading-relaxed" data-i18n-zh="可在保留主体形态与白色边框的前提下调整局部装饰细节。装饰仅作用于局部区域，不得扩展为覆盖整个主体的面性填充。" data-i18n-en="Local decorative details may change while preserving the main form and white outline. Keep decoration localized; do not extend it into a fill covering the entire icon.">可在保留主体形态与白色边框的前提下调整局部装饰细节。装饰仅作用于局部区域，不得扩展为覆盖整个主体的面性填充。</div>
+                                    </li>
+                                </ul>
+                            </article>
+                        </div>
+                    </section>
+
 <section class="glass-panel p-6 sm:p-10 mb-16"><h2 class="text-2xl font-bold mb-3 text-gray-900" data-i18n-zh="线框图标设计标准" data-i18n-en="Wireframe Icon Design Standards">线框图标设计标准</h2><p class="text-gray-500 mb-6 text-sm leading-relaxed" data-i18n-zh="在基础线性图标上增加局部装饰，保持原有形态与边框。线条装饰与色块装饰均属于线框图标。" data-i18n-en="Add localized decoration to a base linear icon while preserving its form and outline. Both decorative lines and color patches qualify as wireframe icons.">在基础线性图标上增加局部装饰，保持原有形态与边框。线条装饰与色块装饰均属于线框图标。</p><article class="grid grid-cols-1 md:grid-cols-[160px_1fr] gap-3 md:gap-10 py-6"><h3 class="text-sm font-semibold text-gray-900" data-i18n-zh="保留基础形态与边框" data-i18n-en="Preserve form and outline">保留基础形态与边框</h3><p class="text-sm text-gray-500 leading-relaxed" data-i18n-zh="沿用基础线性图标的轮廓、比例、朝向、线宽和圆角，不改变主体形态与边框。" data-i18n-en="Retain the base linear icon’s silhouette, proportions, orientation, stroke width, and corner radii. Keep its form and outline unchanged.">沿用基础线性图标的轮廓、比例、朝向、线宽和圆角，不改变主体形态与边框。</p></article><article class="grid grid-cols-1 md:grid-cols-[160px_1fr] gap-3 md:gap-10 py-6"><h3 class="text-sm font-semibold text-gray-900" data-i18n-zh="局部装饰" data-i18n-en="Localized decoration">局部装饰</h3><p class="text-sm text-gray-500 leading-relaxed" data-i18n-zh="可增加线条装饰或色块装饰；装饰仅作用于局部或特定区域，保留清晰的线性骨架与留白。" data-i18n-en="Add decorative lines or color patches only to selected areas, preserving the clear linear structure and negative space.">可增加线条装饰或色块装饰；装饰仅作用于局部或特定区域，保留清晰的线性骨架与留白。</p></article><article class="grid grid-cols-1 md:grid-cols-[160px_1fr] gap-3 md:gap-10 py-6"><h3 class="text-sm font-semibold text-gray-900" data-i18n-zh="与面性图标的区别" data-i18n-en="Distinction from filled icons">与面性图标的区别</h3><p class="text-sm text-gray-500 leading-relaxed" data-i18n-zh="线框图标的装饰是片面的、区域性的；面性图标的填充或装饰覆盖整个主体，以完整的面建立视觉形态。" data-i18n-en="Wireframe decoration is partial and regional. Filled icons use fill or decoration across the entire subject to define the form through complete surfaces.">线框图标的装饰是片面的、区域性的；面性图标的填充或装饰覆盖整个主体，以完整的面建立视觉形态。</p></article><article class="grid grid-cols-1 md:grid-cols-[160px_1fr] gap-3 md:gap-10 py-6"><h3 class="text-sm font-semibold text-gray-900" data-i18n-zh="清晰与一致" data-i18n-en="Clarity and consistency">清晰与一致</h3><p class="text-sm text-gray-500 leading-relaxed" data-i18n-zh="装饰不得遮挡边框、关键结构或识别特征；同组图标的装饰密度、位置逻辑与色彩保持一致，在最小使用尺寸下仍清晰可辨。" data-i18n-en="Decoration must not obscure outlines, key structure, or defining features. Keep density, placement logic, and colors consistent within a set and readable at minimum size.">装饰不得遮挡边框、关键结构或识别特征；同组图标的装饰密度、位置逻辑与色彩保持一致，在最小使用尺寸下仍清晰可辨。</p></article></section>
 </div>
 

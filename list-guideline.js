@@ -35,7 +35,7 @@ function renderListGuideline(language) {
   ['稳定排序','Keep order stable','按任务分组，常用项在前；状态变化不改变条目位置。','Group by task with common items first; status changes must not reorder rows.']
   ].map(r=>`<div><h3>${t(r[0],r[1])}</h3><p>${t(r[2],r[3])}</p></div>`).join('')}</div>`)}
   ${section('尺寸与显示适配','Dimensions and display adaptation',`${table([['设计项','Property'],['近距 TFT 标准','Standard TFT'],['大字 / 较远观看','Large text / greater distance']],[
-  [['单行最小高度','Minimum one-line height'],'64 dp','80 dp'],[['双行最小高度','Minimum two-line height'],'88 dp','104 dp'],[['主文字 / 辅助文字','Title / supporting text'],'20 / 16 dp','24 / 20 dp'],[['左右内边距','Horizontal padding'],'24 dp','24–32 dp'],[['图标 / 内容间距','Icon / content gap'],'24 dp / 16 dp','32 dp / 16–24 dp'],[['独立操作最小热区','Minimum separate action target'],'48 × 48 dp','56 × 56 dp']])}${rules([
+  [['单行最小高度','Minimum one-line height'],'128 dp','160 dp'],[['双行最小高度','Minimum two-line height'],'176 dp','208 dp'],[['主文字 / 辅助文字','Title / supporting text'],'40 / 32 dp','48 / 40 dp'],[['左右内边距','Horizontal padding'],'48 dp','48–64 dp'],[['图标 / 内容间距','Icon / content gap'],'48 dp / 32 dp','64 dp / 32–48 dp'],[['独立操作最小热区','Minimum separate action target'],'96 × 96 dp','112 × 112 dp']])}${rules([
   ['小屏先移除非必要图标和说明，减少同屏条数；不得整体等比缩小桌面列表。当前值较长时移到第二行，不挤压主标题或操作热区。','On small screens, remove optional icons and copy and show fewer rows. Do not scale down desktop lists. Wrap long values below rather than squeezing labels or targets.'],
   ['正文采用高对比纯色承载，复杂背景上使用稳定底色。状态同时使用文字或图标，不仅靠颜色；低亮度下避免细线与过淡灰字。','Use stable surfaces and high-contrast text. Pair status colors with labels or symbols; avoid faint text and thin lines at low brightness.'],
 ])}`)}

@@ -30,7 +30,7 @@ function renderModalGuideline(language) {
     [t('高度与位置','Height and placement'),t('随内容','Content height'),t('默认居中，超高时仅正文纵向滚动，标题和操作保持可见；不出现横向滚动。','Center by default. Scroll only the body when needed, preserving title and actions. Avoid horizontal scrolling.')],
     [t('容器','Container'),t('白色 Solid · 圆角 24','White Solid · 24 radius'),t('正文使用不透明底色，避免背景透出干扰阅读。','Use an opaque surface for readability.')],
     [t('留白','Spacing'),t('至少 32','At least 32'),t('标题至正文 20，正文至按钮 32，按钮间距 24；文字按钮的分割线居中置于间隙内。','Title-to-body gap 20, body-to-button gap 32, button gap 24. Center the text-button divider within the gap.')],
-    [t('文字','Typography'),t('标题 24/32 · 正文 16/24','Title 24/32 · body 16/24'),t('标题中等字重，正文常规字重；辅助信息 14/24。长标题可换行，不能截断关键信息。','Use medium-weight titles and regular body text; supporting text 14/24. Wrap long titles without truncating essential information.')],
+    [t('文字','Typography'),t('标题 48/64 · 正文 32/48','Title 48/64 · body 32/48'),t('标题中等字重，正文常规字重；辅助信息 28/48。长标题可换行，不能截断关键信息。','Use medium-weight titles and regular body text; supporting text 28/48. Wrap long titles without truncating essential information.')],
     [t('遮罩','Mask'),t('黑色 Solid','Black Solid'),t('与抽屉保持一致；减少透明效果时关闭模糊并适度加深遮罩，弹窗正文始终清晰。','Match the drawer treatment. For reduced transparency, remove blur and increase mask opacity; keep the dialog body clear.')]
   ]))}
   ${section('modal-dismissal',t('组件状态','Component states'),t('所有关闭入口使用同一规则，弹窗不自动消失。不可将关闭等同于确认。','Apply one policy to every exit. Popups never dismiss automatically, and dismissal never confirms an action.'),table([t('场景','Scenario'),t('点击遮罩','Mask click'),t('关闭 / 取消 / Esc / 返回','Close / Cancel / Esc / Back')],[

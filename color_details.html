@@ -182,7 +182,7 @@
         .secondary-colors-section .color-swatch > span:first-child { display:none; }
         .secondary-colors-section .color-swatch.shade-6 > span:first-child { display:inline; }
         .swatch-value { margin-left:auto; padding-left:12px; opacity:0; transform:translateX(6px); font-size:11px; font-weight:600; white-space:nowrap; transition:opacity .18s ease,transform .18s ease; }
-        .color-swatch:hover .swatch-value, .color-swatch:focus-visible .swatch-value { opacity:1; transform:translateX(0); }
+        .color-swatch:hover .swatch-value, .color-swatch:focus-visible:not(.neutral-palette .color-swatch) .swatch-value { opacity:1; transform:translateX(0); }
         .primary-color-value { opacity:0; transform:translateX(6px); font-size:1.5rem; line-height:2rem; font-weight:700; transition:opacity .18s ease,transform .18s ease; }
         .primary-color-card:hover .primary-color-value, .primary-color-card:focus-visible .primary-color-value { opacity:1; transform:translateX(0); }
         @media (max-width: 560px) { .color-mode-row { align-items:flex-start; flex-direction:column; } .color-mode-selector { width:100%; } .color-mode-button { flex:1; min-width:0; padding:0 8px; } }
@@ -408,15 +408,15 @@
                                 <div class="py-3 text-center bg-white/50 border-b border-gray-200/50">
                                     <span class="font-medium text-gray-600 block text-sm" data-i18n-zh="Neutral / 中性灰" data-i18n-en="Neutral / Grayscale">Neutral / 中性灰</span>
                                 </div>
-                                <div class="color-swatch hover:scale-[1.03] transition-transform" style="background-color: #EEEEEE; color: #1D1D1F;" onclick="copyColor('#EEEEEE')"><span class="font-mono">93%</span><span class="font-mono text-xs">#EEEEEE</span></div>
-                                <div class="color-swatch hover:scale-[1.03] transition-transform" style="background-color: #CCCCCC; color: #1D1D1F;" onclick="copyColor('#CCCCCC')"><span class="font-mono">80%</span><span class="font-mono text-xs">#CCCCCC</span></div>
-                                <div class="color-swatch hover:scale-[1.03] transition-transform" style="background-color: #999999; color: #1D1D1F;" onclick="copyColor('#999999')"><span class="font-mono">60%</span><span class="font-mono text-xs">#999999</span></div>
-                                <div class="color-swatch hover:scale-[1.03] transition-transform" style="background-color: #666666; color: #ffffff;" onclick="copyColor('#666666')"><span class="font-mono">39%</span><span class="font-mono text-xs">#666666</span></div>
-                                <div class="color-swatch hover:scale-[1.03] transition-transform" style="background-color: #444444; color: #ffffff;" onclick="copyColor('#444444')"><span class="font-mono">26%</span><span class="font-mono text-xs">#444444</span></div>
-                                <div class="color-swatch hover:scale-[1.03] transition-transform" style="background-color: #333333; color: #ffffff;" onclick="copyColor('#333333')"><span class="font-mono">20%</span><span class="font-mono text-xs">#333333</span></div>
-                                <div class="color-swatch hover:scale-[1.03] transition-transform" style="background-color: #222222; color: #ffffff;" onclick="copyColor('#222222')"><span class="font-mono">13%</span><span class="font-mono text-xs">#222222</span></div>
-                                <div class="color-swatch hover:scale-[1.03] transition-transform" style="background-color: #111111; color: #ffffff;" onclick="copyColor('#111111')"><span class="font-mono">7%</span><span class="font-mono text-xs">#111111</span></div>
-                                <div class="color-swatch hover:scale-[1.03] transition-transform" style="background-color: #0A0A0A; color: #ffffff;" onclick="copyColor('#0A0A0A')"><span class="font-mono">4%</span><span class="font-mono text-xs">#0A0A0A</span></div>
+                                <div class="color-swatch hover:scale-[1.03] transition-transform" style="background-color: #EEEEEE; color: #1D1D1F;" onclick="copyColor('#EEEEEE')"><span class="swatch-value color-token-type">#EEEEEE</span></div>
+                                <div class="color-swatch hover:scale-[1.03] transition-transform" style="background-color: #CCCCCC; color: #1D1D1F;" onclick="copyColor('#CCCCCC')"><span class="swatch-value color-token-type">#CCCCCC</span></div>
+                                <div class="color-swatch hover:scale-[1.03] transition-transform" style="background-color: #999999; color: #1D1D1F;" onclick="copyColor('#999999')"><span class="swatch-value color-token-type">#999999</span></div>
+                                <div class="color-swatch hover:scale-[1.03] transition-transform" style="background-color: #666666; color: #ffffff;" onclick="copyColor('#666666')"><span class="swatch-value color-token-type">#666666</span></div>
+                                <div class="color-swatch hover:scale-[1.03] transition-transform" style="background-color: #444444; color: #ffffff;" onclick="copyColor('#444444')"><span class="swatch-value color-token-type">#444444</span></div>
+                                <div class="color-swatch hover:scale-[1.03] transition-transform" style="background-color: #333333; color: #ffffff;" onclick="copyColor('#333333')"><span class="swatch-value color-token-type">#333333</span></div>
+                                <div class="color-swatch hover:scale-[1.03] transition-transform" style="background-color: #222222; color: #ffffff;" onclick="copyColor('#222222')"><span class="swatch-value color-token-type">#222222</span></div>
+                                <div class="color-swatch hover:scale-[1.03] transition-transform" style="background-color: #111111; color: #ffffff;" onclick="copyColor('#111111')"><span class="swatch-value color-token-type">#111111</span></div>
+                                <div class="color-swatch hover:scale-[1.03] transition-transform" style="background-color: #0A0A0A; color: #ffffff;" onclick="copyColor('#0A0A0A')"><span class="swatch-value color-token-type">#0A0A0A</span></div>
                             </div>
                         </div>
                         <div class="neutral-guidance">
@@ -434,17 +434,63 @@
                                         <span class="color-dot bg-[#999999]" aria-hidden="true"></span>
                                         <span data-i18n-zh="边框与分割" data-i18n-en="Borders & Dividers">边框与分割</span>
                                     </h5>
-                                    <p class="text-sm text-gray-600 leading-relaxed" data-i18n-zh="以 80% 至 60% 的灰度作为轻量级分割线；需要强调的控件描边可使用 39% 色阶。" data-i18n-en="Use 80%–60% gray shades for subtle dividers and the 39% shade for emphasized control borders.">以 80% 至 60% 的灰度作为轻量级分割线；需要强调的控件描边可使用 39% 色阶。</p>
+                                    <p class="text-sm text-gray-600 leading-relaxed" data-i18n-zh="轻量分割线使用 #CCCCCC 至 #999999。需要强调的控件描边可使用 #666666。" data-i18n-en="Use shades from #CCCCCC to #999999 for subtle dividers. Use #666666 for emphasized control borders.">轻量分割线使用 #CCCCCC 至 #999999。需要强调的控件描边可使用 #666666。</p>
                                 </div>
                                 <div class="neutral-rule">
                                     <h5>
                                         <span class="color-dot bg-[#222222]" aria-hidden="true"></span>
                                         <span data-i18n-zh="排版与文本" data-i18n-en="Typography">排版与文本</span>
                                     </h5>
-                                    <p class="text-sm text-gray-600 leading-relaxed" data-i18n-zh="使用 4% 或 7% 作为一级大标题文字色；20% 至 26% 适用于大量正文阅读，缓解视疲劳；39% 用于辅助或次要信息说明。" data-i18n-en="Use 4% or 7% shades for main headings, 20%–26% for comfortable body reading, and 39% for secondary information.">使用 4% 或 7% 作为一级大标题文字色；20% 至 26% 适用于大量正文阅读，缓解视疲劳；39% 用于辅助或次要信息说明。</p>
+                                    <p class="text-sm text-gray-600 leading-relaxed" data-i18n-zh="一级大标题使用 #0A0A0A 或 #111111。" data-i18n-en="Use #0A0A0A or #111111 for main headings.">一级大标题使用 #0A0A0A 或 #111111。</p>
+                                    <p class="text-sm text-gray-600 leading-relaxed" data-i18n-zh="#333333 至 #444444 适用于大量正文阅读，可缓解视疲劳。" data-i18n-en="Shades from #333333 to #444444 support comfortable reading of long body text.">#333333 至 #444444 适用于大量正文阅读，可缓解视疲劳。</p>
+                                    <p class="text-sm text-gray-600 leading-relaxed" data-i18n-zh="辅助或次要说明使用 #666666。" data-i18n-en="Use #666666 for secondary information.">辅助或次要说明使用 #666666。</p>
                                 </div>
                             </div>
                         </div>
+                    </div>
+                </section>
+                <section class="glass-panel p-6 md:p-10 mb-10" aria-labelledby="color-proportions-heading">
+                    <h2 id="color-proportions-heading" class="text-2xl font-bold mb-2 text-gray-900" data-i18n-zh="应用比例" data-i18n-en="Color Proportions">应用比例</h2>
+                    <p class="text-gray-600 mb-6 max-w-3xl text-sm leading-relaxed" data-i18n-zh="以下比例是常规界面的配色参考，可根据任务优先级和实际显示效果调整。" data-i18n-en="Use these proportions as a starting point for typical interfaces. Adjust them to suit task priorities and actual display conditions.">以下比例是常规界面的配色参考，可根据任务优先级和实际显示效果调整。</p>
+                    <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
+                        <article class="usage-card">
+                            <h3 class="text-sm font-bold text-gray-900 mb-3" data-i18n-zh="常规界面" data-i18n-en="Standard Interfaces">常规界面</h3>
+                            <div class="flex h-3 overflow-hidden rounded-full mb-3" aria-hidden="true">
+                                <span class="w-[80%] bg-[#EEEEEE]"></span>
+                                <span class="w-[15%] bg-[#2283E2]"></span>
+                                <span class="w-[5%] bg-[#32BEFF]"></span>
+                            </div>
+                            <ul class="space-y-2 text-xs text-gray-600 mb-4">
+                                <li class="flex items-center gap-2"><span class="color-dot bg-[#EEEEEE]" aria-hidden="true"></span><span data-i18n-zh="中性色" data-i18n-en="Neutral colors">中性色</span><strong class="ml-auto tabular-nums text-gray-900">80%</strong></li>
+                                <li class="flex items-center gap-2"><span class="color-dot bg-[#2283E2]" aria-hidden="true"></span><span data-i18n-zh="主品牌色" data-i18n-en="Primary brand color">主品牌色</span><strong class="ml-auto tabular-nums text-gray-900">15%</strong></li>
+                                <li class="flex items-center gap-2"><span class="color-dot bg-[#32BEFF]" aria-hidden="true"></span><span data-i18n-zh="辅助色" data-i18n-en="Secondary colors">辅助色</span><strong class="ml-auto tabular-nums text-gray-900">5%</strong></li>
+                            </ul>
+                            <p data-i18n-zh="按单屏可视面积估算。中性色用于背景与容器，品牌色用于关键操作，辅助色用于分类和状态。" data-i18n-en="Estimate the proportions across the visible area of one screen. Use neutrals for backgrounds and containers, brand colors for key actions, and secondary colors for categories and states.">按单屏可视面积估算。中性色用于背景与容器，品牌色用于关键操作，辅助色用于分类和状态。</p>
+                        </article>
+                        <article class="usage-card">
+                            <h3 class="text-sm font-bold text-gray-900 mb-3" data-i18n-zh="双色图标" data-i18n-en="Two-color Icons">双色图标</h3>
+                            <div class="flex h-3 overflow-hidden rounded-full mb-3" aria-hidden="true">
+                                <span class="w-[60%] bg-[#2283E2]"></span>
+                                <span class="w-[40%] bg-[#32BEFF]"></span>
+                            </div>
+                            <ul class="space-y-2 text-xs text-gray-600 mb-4">
+                                <li class="flex items-center gap-2"><span class="color-dot bg-[#2283E2]" aria-hidden="true"></span><span data-i18n-zh="主体色" data-i18n-en="Main icon color">主体色</span><strong class="ml-auto tabular-nums text-gray-900" data-i18n-zh="60%以上" data-i18n-en="≥60%">60%以上</strong></li>
+                                <li class="flex items-center gap-2"><span class="color-dot bg-[#32BEFF]" aria-hidden="true"></span><span data-i18n-zh="辅助色" data-i18n-en="Secondary icon color">辅助色</span><strong class="ml-auto tabular-nums text-gray-900" data-i18n-zh="40%以内" data-i18n-en="≤40%">40%以内</strong></li>
+                            </ul>
+                            <p data-i18n-zh="主体色勾勒轮廓，常规线性图标优先用单色，并在最小使用尺寸下检查辨识度。" data-i18n-en="Use the main color to define the silhouette. Prefer a single color for standard line icons and check that they are recognizable at the smallest intended size.">主体色勾勒轮廓，常规线性图标优先用单色，并在最小使用尺寸下检查辨识度。</p>
+                        </article>
+                        <article class="usage-card">
+                            <h3 class="text-sm font-bold text-gray-900 mb-3" data-i18n-zh="界面背景" data-i18n-en="Interface Backgrounds">界面背景</h3>
+                            <div class="flex h-3 overflow-hidden rounded-full mb-3" aria-hidden="true">
+                                <span class="w-[90%] bg-[#EEEEEE]"></span>
+                                <span class="w-[10%] bg-[#CBE4FF]"></span>
+                            </div>
+                            <ul class="space-y-2 text-xs text-gray-600 mb-4">
+                                <li class="flex items-center gap-2"><span class="color-dot bg-[#EEEEEE]" aria-hidden="true"></span><span data-i18n-zh="低饱和底色" data-i18n-en="Low-saturation base">低饱和底色</span><strong class="ml-auto tabular-nums text-gray-900">90%</strong></li>
+                                <li class="flex items-center gap-2"><span class="color-dot bg-[#CBE4FF]" aria-hidden="true"></span><span data-i18n-zh="局部点缀色" data-i18n-en="Localized accent">局部点缀色</span><strong class="ml-auto tabular-nums text-gray-900">10%</strong></li>
+                            </ul>
+                            <p data-i18n-zh="用中性色或低饱和同系色铺底，局部使用与主题匹配的品牌色阶做渐变或光晕。将内容放在色调稳定的区域，检查与实际底色的对比度。" data-i18n-en="Use a neutral or a muted shade in the same color family as the base. Add a brand shade suited to the theme for localized gradients or glows. Place content on areas with a consistent tone and check its contrast against the actual background.">用中性色或低饱和同系色铺底，局部使用与主题匹配的品牌色阶做渐变或光晕。将内容放在色调稳定的区域，检查与实际底色的对比度。</p>
+                        </article>
                     </div>
                 </section>
                 <section class="glass-panel p-6 md:p-10 mb-10">
@@ -509,7 +555,8 @@
                 }
                 value.classList.add('color-token-type');
                 value.textContent = formatColorValue(hex, swatch);
-                swatch.setAttribute('aria-label', `${swatch.firstElementChild?.textContent || ''} ${value.textContent}`.trim());
+                const label = swatch.firstElementChild;
+                swatch.setAttribute('aria-label', label === value ? value.textContent : `${label?.textContent || ''} ${value.textContent}`.trim());
             });
             const primaryValue = document.querySelector('[data-primary-color-value]');
             if (primaryValue) primaryValue.textContent = formatColorValue('#2283E2');

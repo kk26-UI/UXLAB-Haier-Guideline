@@ -1,7 +1,7 @@
 (() => {
   const isEn = document.documentElement.lang === 'en';
   const t = (zh, en) => isEn ? en : zh;
-  const selected = { form: 'line', hardware: 'rgb' };
+  const selected = { form: 'line' };
   const formNames = { dot: t('单点 LED', 'Single LED'), line: t('8 点 LED 灯带', '8-pixel LED strip'), matrix: t('50 × 50 LED 点阵屏', '50 × 50 LED matrix') };
   const groups = [
     ['power', t('开关机 / 人感', 'Power / Presence'), t('以海尔品牌主色反馈启动、唤醒与关机。', 'Haier brand color communicates start-up, wake-up, and shutdown.')],
@@ -13,23 +13,14 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const root = document.getElementById('effects-root');
   function description(scene) {
-    if (selected.hardware === 'single' && scene.scene === 'ai') return t('以单蓝色和本场景节奏反馈“' + scene.name + '”状态。', 'Solid blue and the scene rhythm communicate “' + scene.nameEn + '”.');
     return isEn ? scene.descriptionEn : scene.description;
   }
-  const gradient = () => selected.hardware === 'rgb';
-  const colorToken = scene => scene.color === 'BRAND' ? 'ICE_BLUE' : scene.color === 'AI_GRADIENT' && selected.hardware === 'single' ? 'ACTIVE' : scene.color;
-  const colorValue = scene => colorToken(scene) === 'AI_GRADIENT' ? LIGHTING_AI_STOPS[0] : LIGHTING_COLORS[colorToken(scene)];
-  const sceneParams = scene => selected.hardware === 'single' && scene.scene === 'ai' ? scene.params.split(',').filter(part => !/^gradient(Period|Direction):/.test(part)).join(',') : scene.params;
+  const colorToken = scene => scene.color === 'BRAND' ? 'ICE_BLUE' : scene.color;
+  const colorValue = scene => colorToken(scene) === 'AI_GRADIENT' ? `rgb(${previewPalette(scene)[0].join(',')})` : LIGHTING_COLORS[colorToken(scene)];
+  const sceneParams = scene => Object.entries(scene.standardMotion).map(([key,value]) => key + ':' + value).join(',');
   const params = raw => Object.fromEntries((raw || '').split(',').map(part => { const i = part.indexOf(':'); const raw = part.slice(i + 1), number = Number(raw); return [part.slice(0, i), Number.isNaN(number) ? raw : number]; }));
   const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-  // The reference site uses three distinct display palettes, separate from the
-  // physical LED RGB definitions shown in the standard's color section.
-  const referencePalettes = {
-    line: [[255,65,54],[255,152,0],[0,217,126],[0,115,230],[128,0,255]],
-    flow: [[239,68,68],[249,115,22],[34,197,94],[59,158,234],[168,85,247]],
-    matrix: [[255,65,54],[255,165,32],[0,255,127],[0,191,255],[153,50,204]]
-  };
-  const previewPalette = scene => scene.display === 'matrix' ? referencePalettes.matrix : scene.rhythmType === 'gradient_flow' ? referencePalettes.flow : referencePalettes.line;
+  const previewPalette = LIGHTING_SCENE_PALETTE;
   function interpolateAI(phase, palette, loop = true) {
     const value = loop ? phase % 5 : Math.max(0, Math.min(4, phase));
     const index = Math.min(Math.floor(value), loop ? 4 : 3), mix = value - index;
@@ -89,7 +80,7 @@
       // The matrix reference quantizes brightness to an 8-bit LED channel.
       if (scene.rhythmType !== 'matrix_center_split') opacity = Math.floor(opacity * 255) / 255;
     }
-    return { opacity, color: gradient() ? interpolateAI(phase, previewPalette(scene), loop) : LIGHTING_COLORS.ACTIVE };
+    return { opacity, color: interpolateAI(phase, previewPalette(scene), loop) };
   }
   const wave = (time, period, phase = 0) => .5 + .5 * Math.sin(2 * Math.PI * time / period + phase);
   function brightness(scene, p, time, index, count, row = 0) {
@@ -138,18 +129,18 @@
     }
   }
   function exportData(scene) {
-    const isGradient = scene.color === 'AI_GRADIENT' && gradient();
-    return JSON.stringify({ id: scene.id, name: isEn ? scene.nameEn : scene.name, scope: 'common', hardware: selected.hardware, brand: 'ICE_BLUE', display: { type: selected.form, pixels: selected.form === 'dot' ? 1 : selected.form === 'line' ? 8 : 2500 }, colorToken: colorToken(scene), colorValue: isGradient ? LIGHTING_AI_STOPS : colorValue(scene), colorRGB: isGradient ? LIGHTING_AI_STOPS.map(rgb) : rgb(colorValue(scene)), referencePreviewRGB: isGradient ? previewPalette(scene) : undefined, rhythm: scene.rhythm, rhythmType: scene.rhythmType, parameters: sceneParams(scene), description: description(scene), calibration: t('RGB 数值为参考，最终效果对比标准样件确定。', 'RGB values are references; calibrate against the standard sample.') }, null, 2);
+    const isGradient = scene.color === 'AI_GRADIENT';
+    return JSON.stringify({ id: scene.id, name: isEn ? scene.nameEn : scene.name, scope: 'common', hardware: 'rgb', brand: 'ICE_BLUE', display: { type: selected.form, pixels: selected.form === 'dot' ? 1 : selected.form === 'line' ? 8 : 2500 }, colorToken: colorToken(scene), colorValue: isGradient ? previewPalette(scene).map(c => `rgb(${c.join(',')})`) : colorValue(scene), colorRGB: isGradient ? previewPalette(scene) : rgb(colorValue(scene)), referencePreviewRGB: isGradient ? previewPalette(scene) : undefined, rhythm: scene.rhythm, rhythmType: scene.standardMotion.kind, parameters: sceneParams(scene), standardMotion: scene.standardMotion, motionRule: isEn ? scene.motionRuleEn : scene.motionRule, sourceSlide: scene.motionSourceSlide, description: description(scene), calibration: t('RGB 数值为参考，最终效果对比标准样件确定。', 'RGB values are references; calibrate against the standard sample.') }, null, 2);
   }
   function render() {
     cancelAnimationFrame(frame);
     const scenes = LIGHTING_SCENES.filter(s => s.display === selected.form);
     root.innerHTML = groups.map(([key, title, intro]) => {
       const list = scenes.filter(s => s.scene === key);
-      return `<section class="glass-panel p-6 md:p-10 mb-8"><div class="flex justify-between items-start gap-4"><div><h2 class="text-2xl font-bold mb-3 text-gray-900">${title}</h2><p class="text-sm text-gray-600 leading-6">${key === 'ai' && selected.hardware === 'single' ? t('以单蓝色表达信息获取、思考分析、结果输出与用户语音交互。', 'Solid blue communicates input, analysis, result output, and user speech.') : intro}</p></div><span class="text-sm text-gray-500 whitespace-nowrap">${list.length} ${t('个场景','scenes')}</span></div><div class="effect-grid">${list.map(scene => {
-        const id = `detail-${scene.id}`, base = colorValue(scene), isGradient = scene.color === 'AI_GRADIENT' && gradient();
-        const color = isGradient ? 'linear-gradient(90deg,' + LIGHTING_AI_STOPS.join(',') + ')' : base;
-        return `<article class="effect-card" data-id="${scene.id}"><div class="effect-preview ${scene.scene === 'ai' ? 'ai-preview ai-' + selected.form : ''}" role="img" aria-label="${isEn ? scene.nameEn : scene.name} · ${formNames[selected.form]}">${selected.form === 'matrix' ? '<canvas width="220" height="220" class="matrix-canvas" style="width:150px;height:150px"></canvas>' : `<div class="${selected.form === 'line' ? 'pixel-line' : ''}">${Array.from({ length: selected.form === 'dot' ? 1 : 8 }, () => `<i class="pixel on" style="background:${base}"></i>`).join('')}</div>`}</div><div class="effect-body"><div class="flex justify-between gap-3"><div><h3 class="text-base font-semibold leading-6 mb-2 text-gray-900">${isEn ? scene.nameEn : scene.name}</h3><p class="text-sm text-gray-600 leading-6">${description(scene)}</p></div><button class="expand" aria-controls="${id}" aria-expanded="false" aria-label="${t('展开详情','Expand details')} · ${isEn ? scene.nameEn : scene.name}"><svg class="expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button></div></div><div class="effect-detail" id="${id}"><div class="meta-grid"><div class="meta"><b>${t('LED 形态','LED Form')}</b><span>${formNames[selected.form]}</span></div><div class="meta"><b>${t('颜色 / RGB','Color / RGB')}</b><span><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${color}"></i> ${isGradient ? t('红 → 橙 → 绿 → 蓝 → 紫','Red → Orange → Green → Blue → Purple') + '<br>' + LIGHTING_AI_STOPS.map(c => `<span class="rgb-value">RGB(${rgb(c).join(', ')})</span>`).join(' / ') : '<span class="rgb-value">' + base + ' · RGB(' + rgb(base).join(', ') + ')</span>'}</span></div><div class="meta"><b>${t('节奏','Rhythm')}</b><span>${scene.rhythm}</span></div><div class="meta"><b>${t('效果类型','Effect Type')}</b><span>${scene.rhythmType}</span></div><div class="meta"><b>${t('参数','Parameters')}</b><span>${sceneParams(scene)}</span></div></div><div class="action-row"><button class="action primary copy">${t('复制参数','Copy Parameters')}</button><button class="action download">${t('下载参数','Download Parameters')}</button></div></div></article>`;
+      return `<section class="glass-panel p-6 md:p-10 mb-8"><div class="flex justify-between items-start gap-4"><div><h2 class="text-2xl font-bold mb-3 text-gray-900">${title}</h2><p class="text-sm text-gray-600 leading-6">${intro}</p></div><span class="text-sm text-gray-500 whitespace-nowrap">${list.length} ${t('个场景','scenes')}</span></div><div class="effect-grid">${list.map(scene => {
+        const id = `detail-${scene.id}`, base = colorValue(scene), isGradient = scene.color === 'AI_GRADIENT';
+        const color = isGradient ? 'linear-gradient(90deg,' + previewPalette(scene).map(c => `rgb(${c.join(',')})`).join(',') + ')' : base;
+        return `<article class="effect-card" data-id="${scene.id}"><div class="effect-preview ${scene.scene === 'ai' ? 'ai-preview ai-' + selected.form : ''}" role="img" aria-label="${isEn ? scene.nameEn : scene.name} · ${formNames[selected.form]}">${selected.form === 'matrix' ? '<canvas width="220" height="220" class="matrix-canvas" style="width:150px;height:150px"></canvas>' : `<div class="${selected.form === 'line' ? 'pixel-line' : ''}">${Array.from({ length: selected.form === 'dot' ? 1 : 8 }, () => `<i class="pixel on" style="background:${base}"></i>`).join('')}</div>`}</div><div class="effect-body"><div class="flex justify-between gap-3"><div><h3 class="text-base font-semibold leading-6 mb-2 text-gray-900">${isEn ? scene.nameEn : scene.name}</h3><p class="text-sm text-gray-600 leading-6">${description(scene)}</p></div><button class="expand" aria-controls="${id}" aria-expanded="false" aria-label="${t('展开详情','Expand details')} · ${isEn ? scene.nameEn : scene.name}"><svg class="expand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button></div></div><div class="effect-detail" id="${id}"><div class="meta-grid"><div class="meta"><b>${t('LED 形态','LED Form')}</b><span>${formNames[selected.form]}</span></div><div class="meta"><b>${t('颜色 / RGB','Color / RGB')}</b><span><i style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${color}"></i> ${isGradient ? t('红 → 橙 → 绿 → 蓝 → 紫','Red → Orange → Green → Blue → Purple') + '<br>' + previewPalette(scene).map(c => `<span class="rgb-value">RGB(${c.join(', ')})</span>`).join(' / ') : '<span class="rgb-value">RGB(' + rgb(base).join(', ') + ')</span>'}</span></div><div class="meta"><b>${t('节奏','Rhythm')}</b><span>${scene.rhythm}</span></div><div class="meta"><b>${t('效果类型','Effect Type')}</b><span>${scene.standardMotion.kind}</span></div><div class="motion-rule"><h4 class="text-sm font-semibold text-gray-800">${t('动效描述','Motion Description')}</h4><p class="text-sm text-gray-600 leading-6">${isEn ? scene.motionRuleEn : scene.motionRule}</p></div><div class="meta meta-parameters"><b>${t('参数','Parameters')}</b><span>${sceneParams(scene)}</span></div></div><div class="action-row"><button class="action primary copy">${t('复制参数','Copy Parameters')}</button><button class="action download">${t('下载代码','Download Code')}</button></div></div></article>`;
       }).join('')}</div></section>`;
     }).join('');
     const previews = [...root.querySelectorAll('.effect-card')].map(card => ({ card, scene: scenes.find(s => s.id === card.dataset.id), leds: [...card.querySelectorAll('.pixel')], ctx: card.querySelector('canvas')?.getContext('2d') }));
@@ -205,7 +196,7 @@
     if (expand) { card.classList.toggle('open'); expand.setAttribute('aria-expanded', String(card.classList.contains('open'))); }
     const copy = e.target.closest('.copy');
     if (copy) { try { await navigator.clipboard.writeText(exportData(scene)); copy.textContent = t('已复制','Copied'); } catch { copy.textContent = t('复制失败，请下载参数','Copy failed; download parameters'); } }
-    if (e.target.closest('.download')) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([exportData(scene)], { type: 'application/json' })); a.download = `haier-light-${scene.id}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+    if (e.target.closest('.download')) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([LIGHTING_CODEGEN.header(scene)], { type: 'text/x-c;charset=utf-8' })); a.download = `blink_${scene.id}.h`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
   });
   reduced.addEventListener('change', render);
   document.getElementById('main-content').addEventListener('scroll', () => { if (reduced.matches) render(); }, { passive: true });

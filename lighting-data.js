@@ -1,8 +1,8 @@
-// BLINK 灯光语言交互体验标准 · AIUX lab · 2026 年 6 月
-// RGB references are calibrated against physical standard samples.
+// LED values follow the explicit RGB numbers supplied by the user.
 const LIGHTING_COLORS = {
+  "WHITE": "#FFFFFF",
   "ICE_BLUE": "#2D6EFF",
-  "LEMON_YELLOW": "#FFC81E",
+  "LEMON_YELLOW": "#F8F2A2",
   "ACTIVE": "#2D6EFF",
   "WARM": "#FF6405",
   "ALERT": "#FF6405",
@@ -10,7 +10,91 @@ const LIGHTING_COLORS = {
   "DONE": "#0AFF50",
   "PURPLE": "#5A14FF"
 };
+const LIGHTING_AI_PALETTES = {
+  "line": [
+    [
+      255,
+      0,
+      0
+    ],
+    [
+      255,
+      100,
+      5
+    ],
+    [
+      10,
+      255,
+      80
+    ],
+    [
+      45,
+      110,
+      255
+    ],
+    [
+      90,
+      20,
+      255
+    ]
+  ],
+  "flow": [
+    [
+      255,
+      0,
+      0
+    ],
+    [
+      255,
+      100,
+      5
+    ],
+    [
+      10,
+      255,
+      80
+    ],
+    [
+      45,
+      110,
+      255
+    ],
+    [
+      90,
+      20,
+      255
+    ]
+  ],
+  "matrix": [
+    [
+      255,
+      0,
+      0
+    ],
+    [
+      255,
+      100,
+      5
+    ],
+    [
+      10,
+      255,
+      80
+    ],
+    [
+      45,
+      110,
+      255
+    ],
+    [
+      90,
+      20,
+      255
+    ]
+  ]
+};
 const LIGHTING_AI_STOPS = ["#FF0000", "#FF6405", "#0AFF50", "#2D6EFF", "#5A14FF"];
+const LIGHTING_SCENE_PALETTE = scene => scene.display === "matrix" ? LIGHTING_AI_PALETTES.matrix : scene.rhythmType === "gradient_flow" ? LIGHTING_AI_PALETTES.flow : LIGHTING_AI_PALETTES.line;
 const LIGHTING_SCENES = [
   {
     "id": "haier_common_power_on",
@@ -26,7 +110,16 @@ const LIGHTING_SCENES = [
     "description": "设备开机或感知到人员接近，以海尔品牌主色渐亮，反馈启动与唤醒。",
     "descriptionEn": "The device starts or detects a nearby person. Haier brand color gradually lights up to communicate start-up or wake-up.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "品牌主色从中心向两侧展开，亮度按正弦曲线由 0% 升至 100%，周期 1500ms。",
+    "motionRuleEn": "Brand color expands from the center to both edges, rising from 0% to 100% along a sine curve over 1500ms.",
+    "motionSourceSlide": 6,
+    "standardMotion": {
+      "min": 0,
+      "max": 1,
+      "period": 1500,
+      "kind": "power_on"
+    }
   },
   {
     "id": "haier_common_power_off",
@@ -42,7 +135,16 @@ const LIGHTING_SCENES = [
     "description": "设备关机，以海尔品牌主色逐渐熄灭，反馈结束状态。",
     "descriptionEn": "Haier brand color gradually fades out to communicate shutdown.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "品牌主色从两侧向中心收缩，亮度按正弦曲线由 100% 降至 0%，周期 1500ms。",
+    "motionRuleEn": "Brand color contracts from both edges to the center, fading from 100% to 0% along a sine curve over 1500ms.",
+    "motionSourceSlide": 6,
+    "standardMotion": {
+      "min": 0,
+      "max": 1,
+      "period": 1500,
+      "kind": "power_off"
+    }
   },
   {
     "id": "haier_common_running",
@@ -55,10 +157,19 @@ const LIGHTING_SCENES = [
     "rhythm": "PULSE_M",
     "rhythmType": "sine",
     "params": "min:.05,max:1,period:1300,phaseStep:-38",
-    "description": "设备运行中。制冷、洗涤、净化用蓝色；加热类用橙色；保鲜、节能、自清洁用绿色。",
-    "descriptionEn": "Device operating. Cooling=ACTIVE (blue), Heating=WARM (orange).",
+    "description": "设备正在运行。",
+    "descriptionEn": "The device is running.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "蓝色正弦波从左到右流动，波长为灯条长度的 1/2；速度由呼吸周期与相位步决定。 可按功能语义选择橙、绿等标准色。",
+    "motionRuleEn": "Blue sine wave flows from left to right with half-strip wavelength; speed follows the breathing period and phase step. Select other standard colors to suit the function meaning.",
+    "motionSourceSlide": 7,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 1200,
+      "kind": "flow"
+    }
   },
   {
     "id": "haier_common_running_slow",
@@ -71,10 +182,19 @@ const LIGHTING_SCENES = [
     "rhythm": "RUNNING_SLOW",
     "rhythmType": "sine",
     "params": "min:.05,max:1,period:2600,phaseStep:-38",
-    "description": "低功耗/静音运行模式。灯光流动速度减慢一倍，适合安静环境或节能模式。",
-    "descriptionEn": "Low power/silent mode. Light flow speed halved, suitable for quiet environments or energy-saving mode.",
+    "description": "设备以较低强度运行。",
+    "descriptionEn": "The device is running at low intensity.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "蓝色正弦波从左到右流动，波长为灯条长度的 1/2；速度由呼吸周期与相位步决定。 可按功能语义选择橙、绿等标准色。 本场景为运行强弱的适配示例，基础周期 2400ms。",
+    "motionRuleEn": "Blue sine wave flows from left to right with half-strip wavelength; speed follows the breathing period and phase step. Select other standard colors to suit the function meaning. This intensity adaptation uses a base period of 2400ms.",
+    "motionSourceSlide": 7,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 2400,
+      "kind": "flow"
+    }
   },
   {
     "id": "haier_common_running_fast",
@@ -87,15 +207,24 @@ const LIGHTING_SCENES = [
     "rhythm": "RUNNING_FAST",
     "rhythmType": "sine",
     "params": "min:.05,max:1,period:650,phaseStep:-38",
-    "description": "高功率/强力运行模式。灯光流动速度加快一倍，适合需要快速响应的场景。",
-    "descriptionEn": "High power/turbo mode. Light flow speed doubled, suitable for quick response scenarios.",
+    "description": "设备以较高强度运行。",
+    "descriptionEn": "The device is running at high intensity.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "蓝色正弦波从左到右流动，波长为灯条长度的 1/2；速度由呼吸周期与相位步决定。 可按功能语义选择橙、绿等标准色。 本场景为运行强弱的适配示例，基础周期 600ms。",
+    "motionRuleEn": "Blue sine wave flows from left to right with half-strip wavelength; speed follows the breathing period and phase step. Select other standard colors to suit the function meaning. This intensity adaptation uses a base period of 600ms.",
+    "motionSourceSlide": 7,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 600,
+      "kind": "flow"
+    }
   },
   {
     "id": "haier_common_self_clean",
-    "name": "功能运行",
-    "nameEn": "Function Running",
+    "name": "卖点功能运行",
+    "nameEn": "Feature Function Running",
     "category": "common",
     "display": "line",
     "scene": "status",
@@ -103,10 +232,19 @@ const LIGHTING_SCENES = [
     "rhythm": "LINE_SELF_CLEAN",
     "rhythmType": "line_bidirectional",
     "params": "min:.05,max:1,lineBiPeriod:2e3,lineBiPhaseStep:45",
-    "description": "设备正在执行功能，灯光节奏反馈运行状态。按功能语义选色：冷用蓝、热用橙，新鲜 / 节能 / 自清洁用绿。",
-    "descriptionEn": "The device is executing a function. Use blue for cooling, orange for heating, and green for freshness, energy saving, or self-cleaning.",
+    "description": "设备正在执行卖点功能。",
+    "descriptionEn": "The device is executing a feature function.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "正弦波从中间向两侧流动，波长为灯条长度的 1/2；速度由呼吸周期与相位步决定，矩阵建议周期 2000ms。可按卖点功能语义选择橙、绿等标准色。",
+    "motionRuleEn": "A sine wave flows from the center toward both edges, with half-strip wavelength. Speed follows the breathing period and phase step; 2000ms is recommended for a matrix. Select standard colors to suit the feature meaning.",
+    "motionSourceSlide": 7,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 2000,
+      "kind": "outward"
+    }
   },
   {
     "id": "haier_common_completed",
@@ -119,10 +257,22 @@ const LIGHTING_SCENES = [
     "rhythm": "FLASH_DOUBLE",
     "rhythmType": "dflash",
     "params": "on:100,gap:150,inter:1200",
-    "description": "功能已完成，以双闪反馈完成状态。预览循环展示该反馈。",
-    "descriptionEn": "The function has completed. A double flash confirms completion; the preview repeats this feedback.",
+    "description": "设备功能已完成。",
+    "descriptionEn": "The function has completed.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "蓝色双闪，低亮度为 5%、高亮度为 100%；暗段 100ms，两次亮闪后间隔 1200ms。PPT 未单独指定亮闪时长，基础代码默认每次 100ms，可按硬件适配。",
+    "motionRuleEn": "Blue double flash at 5% low and 100% high brightness, with a 100ms dark gap and 1200ms between pairs. The PPT leaves the on-time unspecified; the base code defaults each flash to 100ms for hardware adaptation.",
+    "motionSourceSlide": 8,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 1500,
+      "kind": "double_flash",
+      "on": 100,
+      "gap": 100,
+      "pause": 1200
+    }
   },
   {
     "id": "haier_common_standby",
@@ -131,14 +281,23 @@ const LIGHTING_SCENES = [
     "category": "common",
     "display": "line",
     "scene": "status",
-    "color": "BRAND",
+    "color": "WHITE",
     "rhythm": "BREATHE_S",
     "rhythmType": "sine",
     "params": "min:.05,max:1,period:4e3,phaseStep:0",
-    "description": "AI激活的基本待机状态。传感开启。以极弱的呼吸感传达「设备是活的」。",
-    "descriptionEn": "AI-active standby. Sensing on. Minimal slow breathing — communicates the device is alive.",
+    "description": "设备处于待机状态。",
+    "descriptionEn": "The device is in standby.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "白色正弦波弱呼吸，亮度在 5%–100% 间变化，周期 4 秒。",
+    "motionRuleEn": "White sine breathing from 5% to 100% brightness over a 4-second cycle.",
+    "motionSourceSlide": 8,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 4000,
+      "kind": "breath"
+    }
   },
   {
     "id": "haier_common_connecting",
@@ -147,14 +306,24 @@ const LIGHTING_SCENES = [
     "category": "common",
     "display": "line",
     "scene": "status",
-    "color": "BRAND",
+    "color": "WHITE",
     "rhythm": "SCAN",
     "rhythmType": "comet",
     "params": "step:120,peak:1,base:.2,decay:1,tailLen:4",
-    "description": "正在连接网络、App或其他设备。",
-    "descriptionEn": "Connecting to network, app, or another device.",
+    "description": "正在连接网络、App 或其他设备，以白色灯光反馈联网状态。",
+    "descriptionEn": "White lighting indicates a connection to the network, app, or another device.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "白色，在 20% 基础亮度上，以 100% 全亮灯点流动扫描，步频 120ms。",
+    "motionRuleEn": "White scanning light at 100% brightness moves over a 20% baseline, advancing every 120ms.",
+    "motionSourceSlide": 7,
+    "standardMotion": {
+      "min": 0.2,
+      "max": 1,
+      "period": 960,
+      "kind": "scan",
+      "step": 120
+    }
   },
   {
     "id": "haier_common_alert",
@@ -167,10 +336,19 @@ const LIGHTING_SCENES = [
     "rhythm": "PULSE_S",
     "rhythmType": "sine",
     "params": "min:.05,max:1,period:2400,phaseStep:20",
-    "description": "非故障的一般提醒，通过灯光节奏提示用户关注，提醒解除后返回待机状态。",
-    "descriptionEn": "A general notification calls for attention through its lighting rhythm and returns to standby when cleared.",
+    "description": "需要用户关注的一般提醒。",
+    "descriptionEn": "A general notification calls for attention.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "橙色正弦波从左到右流动，波长为灯条长度的 1/2；速度由呼吸周期与相位步决定。",
+    "motionRuleEn": "Orange sine wave flows from left to right with half-strip wavelength; speed follows the breathing period and phase step.",
+    "motionSourceSlide": 9,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 1200,
+      "kind": "flow"
+    }
   },
   {
     "id": "haier_common_warning",
@@ -183,10 +361,21 @@ const LIGHTING_SCENES = [
     "rhythm": "BLINK_MED",
     "rhythmType": "square",
     "params": "on:500,off:400,min:.05,max:1",
-    "description": "需要注意的一般警报，以橙色反馈，如缺耗材、操作错误或门未关。",
-    "descriptionEn": "An orange warning calls attention to low supplies, an incorrect operation, or an open door.",
+    "description": "需要用户注意的警告提醒。",
+    "descriptionEn": "A warning calls for user attention.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "橙色闪烁：5% 亮度保持 400ms，100% 亮度保持 400ms，循环显示。",
+    "motionRuleEn": "Orange flashing: 5% brightness for 400ms and 100% for 400ms, repeating.",
+    "motionSourceSlide": 9,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 800,
+      "kind": "flash",
+      "on": 400,
+      "off": 400
+    }
   },
   {
     "id": "haier_common_error",
@@ -199,10 +388,21 @@ const LIGHTING_SCENES = [
     "rhythm": "BLINK_FAST",
     "rhythmType": "square",
     "params": "on:180,off:180,min:.05,max:1",
-    "description": "运行故障、部件故障或风险报警，以红色持续反馈，直至异常解除。",
-    "descriptionEn": "Red feedback indicates operating faults, component faults, or risk alarms until resolved.",
+    "description": "设备故障或风险报警，需要用户处理。",
+    "descriptionEn": "A fault or risk alarm requires user action.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "红色闪烁：5% 亮度保持 200ms，100% 亮度保持 200ms，循环显示。",
+    "motionRuleEn": "Red flashing: 5% brightness for 200ms and 100% for 200ms, repeating.",
+    "motionSourceSlide": 9,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 400,
+      "kind": "flash",
+      "on": 200,
+      "off": 200
+    }
   },
   {
     "id": "haier_common_charging",
@@ -215,10 +415,21 @@ const LIGHTING_SCENES = [
     "rhythm": "CHARGE_LEFT",
     "rhythmType": "charge_left",
     "params": "chargeTotalDuration:1500,chargeStepDelay:187",
-    "description": "设备正在充电中。灯珠从左到右依次渐亮，直到全亮后循环。1.5秒完成一次充电进度显示。",
-    "descriptionEn": "Device is charging. LEDs light up gradually from left to right, looping after full brightness.",
+    "description": "设备正在充电。",
+    "descriptionEn": "The device is charging.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "绿色从左到右依次渐亮，直到全亮后循环，周期 1500–2000ms。",
+    "motionRuleEn": "Green lights brighten sequentially from left to right, looping after all are lit, with a 1500–2000ms period.",
+    "motionSourceSlide": 7,
+    "standardMotion": {
+      "min": 0,
+      "max": 1,
+      "period": 1500,
+      "kind": "fill",
+      "periodMin": 1500,
+      "periodMax": 2000
+    }
   },
   {
     "id": "haier_common_monitoring_good",
@@ -231,10 +442,19 @@ const LIGHTING_SCENES = [
     "rhythm": "MONITOR_BREATH",
     "rhythmType": "sine",
     "params": "min:.05,max:1,period:4e3,phaseStep:0",
-    "description": "空气质量/水质监测优。绿色呼吸灯从20%渐亮到100%再回到20%，周期4秒。",
-    "descriptionEn": "Air/water quality monitoring - good. Green breathing from 20% to 100% to 20%, 4s cycle.",
+    "description": "监测状态为优。",
+    "descriptionEn": "The monitored condition is good.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "绿色正弦波弱呼吸，亮度在 5%–100% 间变化，周期 4 秒。",
+    "motionRuleEn": "Green sine breathing from 5% to 100% brightness over a 4-second cycle.",
+    "motionSourceSlide": 8,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 4000,
+      "kind": "breath"
+    }
   },
   {
     "id": "haier_common_monitoring_moderate",
@@ -247,10 +467,19 @@ const LIGHTING_SCENES = [
     "rhythm": "MONITOR_BREATH",
     "rhythmType": "sine",
     "params": "min:.05,max:1,period:4e3,phaseStep:0",
-    "description": "空气质量/水质监测良。橙色呼吸灯从20%渐亮到100%再回到20%，周期4秒。",
-    "descriptionEn": "Air/water quality monitoring - fair. Orange breathing from 20% to 100% to 20%, 4s cycle.",
+    "description": "监测状态为良。",
+    "descriptionEn": "The monitored condition is fair.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "橙色正弦波弱呼吸，亮度在 5%–100% 间变化，周期 4 秒。",
+    "motionRuleEn": "Orange sine breathing from 5% to 100% brightness over a 4-second cycle.",
+    "motionSourceSlide": 8,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 4000,
+      "kind": "breath"
+    }
   },
   {
     "id": "haier_common_monitoring_poor",
@@ -263,10 +492,19 @@ const LIGHTING_SCENES = [
     "rhythm": "MONITOR_BREATH",
     "rhythmType": "sine",
     "params": "min:.05,max:1,period:4e3,phaseStep:0",
-    "description": "空气质量差，以红色反馈，需要用户关注并处理。",
-    "descriptionEn": "Air quality is poor. Red feedback calls for user attention and action.",
+    "description": "监测状态为差。",
+    "descriptionEn": "The monitored condition is poor.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "红色正弦波弱呼吸，亮度在 5%–100% 间变化，周期 4 秒。",
+    "motionRuleEn": "Red sine breathing from 5% to 100% brightness over a 4-second cycle.",
+    "motionSourceSlide": 8,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 4000,
+      "kind": "breath"
+    }
   },
   {
     "id": "haier_common_power_on_dot",
@@ -282,7 +520,16 @@ const LIGHTING_SCENES = [
     "description": "设备开机或感知到人员接近，以海尔品牌主色渐亮，反馈启动与唤醒。",
     "descriptionEn": "The device starts or detects a nearby person. Haier brand color gradually lights up to communicate start-up or wake-up.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "品牌主色在 1500ms 内渐亮至常亮。",
+    "motionRuleEn": "Brand color fades to steady on within 1500ms.",
+    "motionSourceSlide": 6,
+    "standardMotion": {
+      "min": 0,
+      "max": 1,
+      "period": 1500,
+      "kind": "power_on"
+    }
   },
   {
     "id": "haier_common_power_off_dot",
@@ -298,7 +545,16 @@ const LIGHTING_SCENES = [
     "description": "设备关机，以海尔品牌主色逐渐熄灭，反馈结束状态。",
     "descriptionEn": "Haier brand color gradually fades out to communicate shutdown.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "品牌主色在 1500ms 内渐灭至常灭。",
+    "motionRuleEn": "Brand color fades to off within 1500ms.",
+    "motionSourceSlide": 6,
+    "standardMotion": {
+      "min": 0,
+      "max": 1,
+      "period": 1500,
+      "kind": "power_off"
+    }
   },
   {
     "id": "haier_common_running_dot",
@@ -311,10 +567,19 @@ const LIGHTING_SCENES = [
     "rhythm": "DOT_RUNNING",
     "rhythmType": "sine",
     "params": "min:.2,max:1,period:1300",
-    "description": "设备运行中。单LED正弦呼吸，蓝色。",
-    "descriptionEn": "Device operating. Single LED sine breathing, blue.",
+    "description": "设备正在运行。",
+    "descriptionEn": "The device is running.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "蓝色正弦波节奏呼吸，亮度在 5%–100% 间变化，常态周期 1200ms。 可按功能语义选择橙、绿等标准色。",
+    "motionRuleEn": "Blue sine breathing from 5% to 100% brightness, with a normal period of 1200ms. Select other standard colors to suit the function meaning.",
+    "motionSourceSlide": 7,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 1200,
+      "kind": "breath"
+    }
   },
   {
     "id": "haier_common_running_slow_dot",
@@ -327,10 +592,19 @@ const LIGHTING_SCENES = [
     "rhythm": "DOT_RUNNING_SLOW",
     "rhythmType": "sine",
     "params": "min:.2,max:1,period:2600",
-    "description": "低功耗/静音运行模式。单LED正弦呼吸，速度减慢。",
-    "descriptionEn": "Low power/silent mode. Single LED sine breathing, slower speed.",
+    "description": "设备以较低强度运行。",
+    "descriptionEn": "The device is running at low intensity.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "蓝色正弦波节奏呼吸，亮度在 5%–100% 间变化，常态周期 1200ms。 可按功能语义选择橙、绿等标准色。 本场景为运行强弱的适配示例，基础周期 2400ms。",
+    "motionRuleEn": "Blue sine breathing from 5% to 100% brightness, with a normal period of 1200ms. Select other standard colors to suit the function meaning. This intensity adaptation uses a base period of 2400ms.",
+    "motionSourceSlide": 7,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 2400,
+      "kind": "breath"
+    }
   },
   {
     "id": "haier_common_running_fast_dot",
@@ -343,15 +617,24 @@ const LIGHTING_SCENES = [
     "rhythm": "DOT_RUNNING_FAST",
     "rhythmType": "sine",
     "params": "min:.2,max:1,period:650",
-    "description": "高功率/强力运行模式。单LED正弦呼吸，速度加快。",
-    "descriptionEn": "High power/turbo mode. Single LED sine breathing, faster speed.",
+    "description": "设备以较高强度运行。",
+    "descriptionEn": "The device is running at high intensity.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "蓝色正弦波节奏呼吸，亮度在 5%–100% 间变化，常态周期 1200ms。 可按功能语义选择橙、绿等标准色。 本场景为运行强弱的适配示例，基础周期 600ms。",
+    "motionRuleEn": "Blue sine breathing from 5% to 100% brightness, with a normal period of 1200ms. Select other standard colors to suit the function meaning. This intensity adaptation uses a base period of 600ms.",
+    "motionSourceSlide": 7,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 600,
+      "kind": "breath"
+    }
   },
   {
     "id": "haier_common_feature_running_dot",
-    "name": "功能运行",
-    "nameEn": "Function Running",
+    "name": "卖点功能运行",
+    "nameEn": "Feature Function Running",
     "category": "common",
     "display": "dot",
     "scene": "status",
@@ -359,10 +642,21 @@ const LIGHTING_SCENES = [
     "rhythm": "DOT_VENTILATION",
     "rhythmType": "dot_ventilation",
     "params": "ventRiseTime:800,ventHoldTime:400,min:.2,max:1",
-    "description": "设备正在执行功能，灯光节奏反馈运行状态。按功能语义选色：冷用蓝、热用橙，新鲜 / 节能 / 自清洁用绿。",
-    "descriptionEn": "The device is executing a function. Use blue for cooling, orange for heating, and green for freshness, energy saving, or self-cleaning.",
+    "description": "设备正在执行卖点功能。",
+    "descriptionEn": "The device is executing a feature function.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "渐亮突灭脉冲：渐亮 600ms、保持亮度 600ms，周期 1200ms。可按卖点功能语义选择蓝、橙、绿等标准色。",
+    "motionRuleEn": "A pulse rises for 600ms and holds for 600ms before snapping off, repeating every 1200ms. Select standard blue, orange, or green to suit the feature meaning.",
+    "motionSourceSlide": 7,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 1200,
+      "kind": "pulse",
+      "rise": 600,
+      "hold": 600
+    }
   },
   {
     "id": "haier_common_completed_dot",
@@ -375,10 +669,22 @@ const LIGHTING_SCENES = [
     "rhythm": "DOT_COMPLETED",
     "rhythmType": "dflash",
     "params": "on:100,gap:150,inter:1200,min:.2,max:1",
-    "description": "功能已完成，以双闪反馈完成状态。预览循环展示该反馈。",
-    "descriptionEn": "The function has completed. A double flash confirms completion; the preview repeats this feedback.",
+    "description": "设备功能已完成。",
+    "descriptionEn": "The function has completed.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "蓝色双闪，低亮度为 5%、高亮度为 100%；暗段 100ms，两次亮闪后间隔 1200ms。PPT 未单独指定亮闪时长，基础代码默认每次 100ms，可按硬件适配。",
+    "motionRuleEn": "Blue double flash at 5% low and 100% high brightness, with a 100ms dark gap and 1200ms between pairs. The PPT leaves the on-time unspecified; the base code defaults each flash to 100ms for hardware adaptation.",
+    "motionSourceSlide": 8,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 1500,
+      "kind": "double_flash",
+      "on": 100,
+      "gap": 100,
+      "pause": 1200
+    }
   },
   {
     "id": "haier_common_standby_dot",
@@ -387,14 +693,23 @@ const LIGHTING_SCENES = [
     "category": "common",
     "display": "dot",
     "scene": "status",
-    "color": "BRAND",
+    "color": "WHITE",
     "rhythm": "DOT_STANDBY",
     "rhythmType": "sine",
     "params": "min:.2,max:1,period:4e3",
-    "description": "AI激活的基本待机状态。传感开启。单LED极弱呼吸。",
-    "descriptionEn": "AI-active standby. Sensing on. Single LED minimal slow breathing.",
+    "description": "设备处于待机状态。",
+    "descriptionEn": "The device is in standby.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "白色正弦波弱呼吸，亮度在 5%–100% 间变化，周期 4 秒。",
+    "motionRuleEn": "White sine breathing from 5% to 100% brightness over a 4-second cycle.",
+    "motionSourceSlide": 8,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 4000,
+      "kind": "breath"
+    }
   },
   {
     "id": "haier_common_connecting_dot",
@@ -403,14 +718,23 @@ const LIGHTING_SCENES = [
     "category": "common",
     "display": "dot",
     "scene": "status",
-    "color": "BRAND",
+    "color": "WHITE",
     "rhythm": "DOT_CONNECTING",
     "rhythmType": "sine",
     "params": "min:.2,max:1,period:650",
-    "description": "正在连接网络。单LED脉动，品牌主色。",
-    "descriptionEn": "Connecting to network. Single LED pulse, brand color.",
+    "description": "正在连接网络、App 或其他设备，以白色灯光反馈联网状态。",
+    "descriptionEn": "White lighting indicates a connection to the network, app, or another device.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "白色正弦波节奏呼吸，亮度在 5%–100% 间变化，周期 650ms。",
+    "motionRuleEn": "White sine breathing from 5% to 100% brightness over 650ms.",
+    "motionSourceSlide": 7,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 650,
+      "kind": "breath"
+    }
   },
   {
     "id": "haier_common_alert_dot",
@@ -423,10 +747,19 @@ const LIGHTING_SCENES = [
     "rhythm": "DOT_ALERT",
     "rhythmType": "sine",
     "params": "min:.2,max:1,period:1300",
-    "description": "非故障的一般提醒，通过灯光节奏提示用户关注，提醒解除后返回待机状态。",
-    "descriptionEn": "A general notification calls for attention through its lighting rhythm and returns to standby when cleared.",
+    "description": "需要用户关注的一般提醒。",
+    "descriptionEn": "A general notification calls for attention.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "橙色正弦波节奏呼吸，亮度在 5%–100% 间变化，常态周期 1200ms。",
+    "motionRuleEn": "Orange sine breathing from 5% to 100% brightness, with a normal period of 1200ms.",
+    "motionSourceSlide": 9,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 1200,
+      "kind": "breath"
+    }
   },
   {
     "id": "haier_common_warning_dot",
@@ -439,10 +772,21 @@ const LIGHTING_SCENES = [
     "rhythm": "DOT_WARNING",
     "rhythmType": "square",
     "params": "on:500,off:400,min:.2,max:1",
-    "description": "需要注意的一般警报，以橙色反馈，如缺耗材、操作错误或门未关。",
-    "descriptionEn": "An orange warning calls attention to low supplies, an incorrect operation, or an open door.",
+    "description": "需要用户注意的警告提醒。",
+    "descriptionEn": "A warning calls for user attention.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "橙色闪烁：5% 亮度保持 400ms，100% 亮度保持 400ms，循环显示。",
+    "motionRuleEn": "Orange flashing: 5% brightness for 400ms and 100% for 400ms, repeating.",
+    "motionSourceSlide": 9,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 800,
+      "kind": "flash",
+      "on": 400,
+      "off": 400
+    }
   },
   {
     "id": "haier_common_error_dot",
@@ -455,10 +799,21 @@ const LIGHTING_SCENES = [
     "rhythm": "DOT_ERROR",
     "rhythmType": "square",
     "params": "on:180,off:180,min:.2,max:1",
-    "description": "运行故障、部件故障或风险报警，以红色持续反馈，直至异常解除。",
-    "descriptionEn": "Red feedback indicates operating faults, component faults, or risk alarms until resolved.",
+    "description": "设备故障或风险报警，需要用户处理。",
+    "descriptionEn": "A fault or risk alarm requires user action.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "红色闪烁：5% 亮度保持 200ms，100% 亮度保持 200ms，循环显示。",
+    "motionRuleEn": "Red flashing: 5% brightness for 200ms and 100% for 200ms, repeating.",
+    "motionSourceSlide": 9,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 400,
+      "kind": "flash",
+      "on": 200,
+      "off": 200
+    }
   },
   {
     "id": "haier_common_charging_dot",
@@ -471,10 +826,21 @@ const LIGHTING_SCENES = [
     "rhythm": "DOT_CHARGING",
     "rhythmType": "square",
     "params": "on:500,off:400,min:.2,max:1",
-    "description": "设备正在充电中。单LED闪烁，绿色。",
-    "descriptionEn": "Device is charging. Single LED blink, green.",
+    "description": "设备正在充电。",
+    "descriptionEn": "The device is charging.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "绿色闪烁：5% 亮度保持 400ms，100% 亮度保持 400ms，循环显示。",
+    "motionRuleEn": "Green flashing: 5% brightness for 400ms, then 100% for 400ms, repeating.",
+    "motionSourceSlide": 7,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 800,
+      "kind": "flash",
+      "on": 400,
+      "off": 400
+    }
   },
   {
     "id": "haier_common_monitoring_good_dot",
@@ -487,10 +853,19 @@ const LIGHTING_SCENES = [
     "rhythm": "DOT_MONITOR_GOOD",
     "rhythmType": "sine",
     "params": "min:.2,max:1,period:4e3",
-    "description": "空气质量/水质监测优。单LED呼吸，绿色。",
-    "descriptionEn": "Air/water quality monitoring - good. Single LED breathing, green.",
+    "description": "监测状态为优。",
+    "descriptionEn": "The monitored condition is good.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "绿色正弦波弱呼吸，亮度在 5%–100% 间变化，周期 4 秒。",
+    "motionRuleEn": "Green sine breathing from 5% to 100% brightness over a 4-second cycle.",
+    "motionSourceSlide": 8,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 4000,
+      "kind": "breath"
+    }
   },
   {
     "id": "haier_common_monitoring_moderate_dot",
@@ -503,10 +878,19 @@ const LIGHTING_SCENES = [
     "rhythm": "DOT_MONITOR_MODERATE",
     "rhythmType": "sine",
     "params": "min:.2,max:1,period:4e3",
-    "description": "空气质量/水质监测良。单LED呼吸，橙色。",
-    "descriptionEn": "Air/water quality monitoring - fair. Single LED breathing, orange.",
+    "description": "监测状态为良。",
+    "descriptionEn": "The monitored condition is fair.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "橙色正弦波弱呼吸，亮度在 5%–100% 间变化，周期 4 秒。",
+    "motionRuleEn": "Orange sine breathing from 5% to 100% brightness over a 4-second cycle.",
+    "motionSourceSlide": 8,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 4000,
+      "kind": "breath"
+    }
   },
   {
     "id": "haier_common_monitoring_poor_dot",
@@ -519,10 +903,19 @@ const LIGHTING_SCENES = [
     "rhythm": "DOT_MONITOR_POOR",
     "rhythmType": "sine",
     "params": "min:.2,max:1,period:4e3",
-    "description": "空气质量差，以红色反馈，需要用户关注并处理。",
-    "descriptionEn": "Air quality is poor. Red feedback calls for user attention and action.",
+    "description": "监测状态为差。",
+    "descriptionEn": "The monitored condition is poor.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "红色正弦波弱呼吸，亮度在 5%–100% 间变化，周期 4 秒。",
+    "motionRuleEn": "Red sine breathing from 5% to 100% brightness over a 4-second cycle.",
+    "motionSourceSlide": 8,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 4000,
+      "kind": "breath"
+    }
   },
   {
     "id": "haier_common_power_on_matrix",
@@ -538,7 +931,16 @@ const LIGHTING_SCENES = [
     "description": "设备开机或感知到人员接近，以海尔品牌主色渐亮，反馈启动与唤醒。",
     "descriptionEn": "The device starts or detects a nearby person. Haier brand color gradually lights up to communicate start-up or wake-up.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "品牌主色从中心向两侧展开，亮度按正弦曲线由 0% 升至 100%，周期 1500ms。",
+    "motionRuleEn": "Brand color expands from the center to both edges, rising from 0% to 100% along a sine curve over 1500ms.",
+    "motionSourceSlide": 6,
+    "standardMotion": {
+      "min": 0,
+      "max": 1,
+      "period": 1500,
+      "kind": "power_on"
+    }
   },
   {
     "id": "haier_common_center_screen_on",
@@ -554,7 +956,16 @@ const LIGHTING_SCENES = [
     "description": "从中心点开始扩散，亮起部分保持常亮，边缘渐变从暗到亮，全亮后整体变暗循环。周期2秒。",
     "descriptionEn": "Center point expands outward, lit area stays bright, edge fades dark to bright, full screen then fades, loop. 2s cycle.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "品牌主色从中心扩散，亮度按正弦曲线由 0% 升至 100%，周期 1500ms。中心扩散为空间形态适配，沿用开机时长与亮度规则。",
+    "motionRuleEn": "Brand color expands radially from the center, rising from 0% to 100% over 1500ms. This spatial adaptation retains the power-on timing and brightness rules.",
+    "motionSourceSlide": 6,
+    "standardMotion": {
+      "min": 0,
+      "max": 1,
+      "period": 1500,
+      "kind": "radial_on"
+    }
   },
   {
     "id": "haier_common_power_off_matrix",
@@ -570,7 +981,16 @@ const LIGHTING_SCENES = [
     "description": "设备关机，以海尔品牌主色逐渐熄灭，反馈结束状态。",
     "descriptionEn": "Haier brand color gradually fades out to communicate shutdown.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "品牌主色从两侧向中心收缩，亮度按正弦曲线由 100% 降至 0%，周期 1500ms。",
+    "motionRuleEn": "Brand color contracts from both edges to the center, fading from 100% to 0% along a sine curve over 1500ms.",
+    "motionSourceSlide": 6,
+    "standardMotion": {
+      "min": 0,
+      "max": 1,
+      "period": 1500,
+      "kind": "power_off"
+    }
   },
   {
     "id": "haier_common_running_slow_matrix",
@@ -583,10 +1003,19 @@ const LIGHTING_SCENES = [
     "rhythm": "MATRIX_RUNNING_SLOW",
     "rhythmType": "wave_sweep",
     "params": "colCycle:2e3,colDelay:20",
-    "description": "设备运行中。流光速度适中，周期2秒。",
-    "descriptionEn": "Device is running. Light wave medium speed, 2s cycle.",
+    "description": "设备正在运行。",
+    "descriptionEn": "The device is running.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "蓝色正弦波从左到右流动，波长为灯条长度的 1/2；速度由呼吸周期与相位步决定。 可按功能语义选择橙、绿等标准色。",
+    "motionRuleEn": "Blue sine wave flows from left to right with half-strip wavelength; speed follows the breathing period and phase step. Select other standard colors to suit the function meaning.",
+    "motionSourceSlide": 7,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 1200,
+      "kind": "flow"
+    }
   },
   {
     "id": "haier_common_running_normal_matrix",
@@ -599,10 +1028,19 @@ const LIGHTING_SCENES = [
     "rhythm": "MATRIX_RUNNING_NORMAL",
     "rhythmType": "wave_sweep",
     "params": "colCycle:4e3,colDelay:40",
-    "description": "设备低功率运行。流光速度慢，周期4秒。",
-    "descriptionEn": "Device running at low power. Light wave slow, 4s cycle.",
+    "description": "设备以较低强度运行。",
+    "descriptionEn": "The device is running at low intensity.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "蓝色正弦波从左到右流动，波长为灯条长度的 1/2；速度由呼吸周期与相位步决定。 可按功能语义选择橙、绿等标准色。 本场景为运行强弱的适配示例，基础周期 2400ms。",
+    "motionRuleEn": "Blue sine wave flows from left to right with half-strip wavelength; speed follows the breathing period and phase step. Select other standard colors to suit the function meaning. This intensity adaptation uses a base period of 2400ms.",
+    "motionSourceSlide": 7,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 2400,
+      "kind": "flow"
+    }
   },
   {
     "id": "haier_common_running_matrix",
@@ -615,10 +1053,19 @@ const LIGHTING_SCENES = [
     "rhythm": "MATRIX_RUNNING",
     "rhythmType": "wave_sweep",
     "params": "colCycle:1e3,colDelay:10",
-    "description": "设备高功率运行。流光快速扫动，周期1秒。",
-    "descriptionEn": "Device is running fast. Light wave sweeps fast, 1s cycle.",
+    "description": "设备以较高强度运行。",
+    "descriptionEn": "The device is running at high intensity.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "蓝色正弦波从左到右流动，波长为灯条长度的 1/2；速度由呼吸周期与相位步决定。 可按功能语义选择橙、绿等标准色。 本场景为运行强弱的适配示例，基础周期 600ms。",
+    "motionRuleEn": "Blue sine wave flows from left to right with half-strip wavelength; speed follows the breathing period and phase step. Select other standard colors to suit the function meaning. This intensity adaptation uses a base period of 600ms.",
+    "motionSourceSlide": 7,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 600,
+      "kind": "flow"
+    }
   },
   {
     "id": "haier_common_completed_matrix",
@@ -631,15 +1078,27 @@ const LIGHTING_SCENES = [
     "rhythm": "MATRIX_COMPLETED",
     "rhythmType": "completed_flash",
     "params": "animationDuration:2e3,brightnessMin:.2,brightnessMax:1",
-    "description": "功能已完成，以双闪反馈完成状态。预览循环展示该反馈。",
-    "descriptionEn": "The function has completed. A double flash confirms completion; the preview repeats this feedback.",
+    "description": "设备功能已完成。",
+    "descriptionEn": "The function has completed.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "蓝色双闪，低亮度为 5%、高亮度为 100%；暗段 100ms，两次亮闪后间隔 1200ms。PPT 未单独指定亮闪时长，基础代码默认每次 100ms，可按硬件适配。",
+    "motionRuleEn": "Blue double flash at 5% low and 100% high brightness, with a 100ms dark gap and 1200ms between pairs. The PPT leaves the on-time unspecified; the base code defaults each flash to 100ms for hardware adaptation.",
+    "motionSourceSlide": 8,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 1500,
+      "kind": "double_flash",
+      "on": 100,
+      "gap": 100,
+      "pause": 1200
+    }
   },
   {
     "id": "haier_common_feature_matrix",
-    "name": "功能运行",
-    "nameEn": "Function Running",
+    "name": "卖点功能运行",
+    "nameEn": "Feature Function Running",
     "category": "common",
     "display": "matrix",
     "scene": "status",
@@ -647,10 +1106,19 @@ const LIGHTING_SCENES = [
     "rhythm": "MATRIX_FEATURE",
     "rhythmType": "matrix_center_split",
     "params": "colCycle:2e3,colDelay:20",
-    "description": "设备正在执行功能，灯光节奏反馈运行状态。按功能语义选色：冷用蓝、热用橙，新鲜 / 节能 / 自清洁用绿。",
-    "descriptionEn": "The device is executing a function. Use blue for cooling, orange for heating, and green for freshness, energy saving, or self-cleaning.",
+    "description": "设备正在执行卖点功能。",
+    "descriptionEn": "The device is executing a feature function.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "正弦波从中间向两侧流动，波长为灯条长度的 1/2；速度由呼吸周期与相位步决定，矩阵建议周期 2000ms。可按卖点功能语义选择橙、绿等标准色。",
+    "motionRuleEn": "A sine wave flows from the center toward both edges, with half-strip wavelength. Speed follows the breathing period and phase step; 2000ms is recommended for a matrix. Select standard colors to suit the feature meaning.",
+    "motionSourceSlide": 7,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 2000,
+      "kind": "outward"
+    }
   },
   {
     "id": "haier_common_standby_matrix",
@@ -659,14 +1127,23 @@ const LIGHTING_SCENES = [
     "category": "common",
     "display": "matrix",
     "scene": "status",
-    "color": "BRAND",
+    "color": "WHITE",
     "rhythm": "MATRIX_STANDBY",
     "rhythmType": "slow_breath",
     "params": "breathBrightMin:.2,breathBrightMax:1,breathPeriod:4e3",
-    "description": "设备待机。缓慢呼吸，亮度10%-40%均匀变化，4秒周期。",
-    "descriptionEn": "Device on standby. Slow breath, brightness 10%-40% uniform change, 4s cycle.",
+    "description": "设备处于待机状态。",
+    "descriptionEn": "The device is in standby.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "白色正弦波弱呼吸，亮度在 5%–100% 间变化，周期 4 秒。",
+    "motionRuleEn": "White sine breathing from 5% to 100% brightness over a 4-second cycle.",
+    "motionSourceSlide": 8,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 4000,
+      "kind": "breath"
+    }
   },
   {
     "id": "haier_common_connecting_matrix",
@@ -675,14 +1152,23 @@ const LIGHTING_SCENES = [
     "category": "common",
     "display": "matrix",
     "scene": "status",
-    "color": "BRAND",
+    "color": "WHITE",
     "rhythm": "MATRIX_CONNECTING_PULSE",
     "rhythmType": "matrix_connecting_pulse",
     "params": "connectingPulsePeriod:1500,connectingPulseMin:.3,connectingPulseMax:.8",
-    "description": "正在连接网络、App或其他设备。所有LED同步脉冲呼吸，亮度30%→80%→30%循环，周期1.5秒。",
-    "descriptionEn": "Connecting to network, app, or another device. All LEDs breathe in sync, 30%→80%→30% brightness cycle, 1.5s period.",
+    "description": "正在连接网络、App 或其他设备，以白色灯光反馈联网状态。",
+    "descriptionEn": "White lighting indicates a connection to the network, app, or another device.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "白色正弦波节奏呼吸，亮度在 5%–100% 间变化，周期 650ms。",
+    "motionRuleEn": "White sine breathing from 5% to 100% brightness over 650ms.",
+    "motionSourceSlide": 7,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 650,
+      "kind": "breath"
+    }
   },
   {
     "id": "haier_common_alert_matrix",
@@ -695,10 +1181,19 @@ const LIGHTING_SCENES = [
     "rhythm": "MATRIX_ALERT",
     "rhythmType": "wave_sweep",
     "params": "colCycle:2e3,colDelay:20",
-    "description": "非故障的一般提醒，通过灯光节奏提示用户关注，提醒解除后返回待机状态。",
-    "descriptionEn": "A general notification calls for attention through its lighting rhythm and returns to standby when cleared.",
+    "description": "需要用户关注的一般提醒。",
+    "descriptionEn": "A general notification calls for attention.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "橙色正弦波从左到右流动，波长为灯条长度的 1/2；速度由呼吸周期与相位步决定。",
+    "motionRuleEn": "Orange sine wave flows from left to right with half-strip wavelength; speed follows the breathing period and phase step.",
+    "motionSourceSlide": 9,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 1200,
+      "kind": "flow"
+    }
   },
   {
     "id": "haier_common_warning_matrix",
@@ -711,10 +1206,21 @@ const LIGHTING_SCENES = [
     "rhythm": "MATRIX_WARNING",
     "rhythmType": "slow_flash",
     "params": "flashBrightMin:.05,flashBrightMax:1,flashOnDuration:400,flashOffDuration:400",
-    "description": "需要注意的一般警报，以橙色反馈，如缺耗材、操作错误或门未关。",
-    "descriptionEn": "An orange warning calls attention to low supplies, an incorrect operation, or an open door.",
+    "description": "需要用户注意的警告提醒。",
+    "descriptionEn": "A warning calls for user attention.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "橙色闪烁：5% 亮度保持 400ms，100% 亮度保持 400ms，循环显示。",
+    "motionRuleEn": "Orange flashing: 5% brightness for 400ms and 100% for 400ms, repeating.",
+    "motionSourceSlide": 9,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 800,
+      "kind": "flash",
+      "on": 400,
+      "off": 400
+    }
   },
   {
     "id": "haier_common_error_matrix",
@@ -727,10 +1233,21 @@ const LIGHTING_SCENES = [
     "rhythm": "MATRIX_ERROR",
     "rhythmType": "slow_flash",
     "params": "flashBrightMin:.05,flashBrightMax:1,flashOnDuration:200,flashOffDuration:200",
-    "description": "运行故障、部件故障或风险报警，以红色持续反馈，直至异常解除。",
-    "descriptionEn": "Red feedback indicates operating faults, component faults, or risk alarms until resolved.",
+    "description": "设备故障或风险报警，需要用户处理。",
+    "descriptionEn": "A fault or risk alarm requires user action.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "红色闪烁：5% 亮度保持 200ms，100% 亮度保持 200ms，循环显示。",
+    "motionRuleEn": "Red flashing: 5% brightness for 200ms and 100% for 200ms, repeating.",
+    "motionSourceSlide": 9,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 400,
+      "kind": "flash",
+      "on": 200,
+      "off": 200
+    }
   },
   {
     "id": "haier_common_charging_matrix",
@@ -743,10 +1260,21 @@ const LIGHTING_SCENES = [
     "rhythm": "MATRIX_CHARGE_FILL",
     "rhythmType": "matrix_charge_fill",
     "params": "chargeTotalDuration:1500,chargeColDelay:30",
-    "description": "设备正在充电。以整列为单位从左到右依次渐亮，全亮后循环，1.5秒完成一次充电进度显示。",
-    "descriptionEn": "Device is charging. Columns light up gradually from left to right, looping after full brightness, 1.5s for full charge.",
+    "description": "设备正在充电。",
+    "descriptionEn": "The device is charging.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "绿色从左到右依次渐亮，直到全亮后循环，周期 1500–2000ms。",
+    "motionRuleEn": "Green lights brighten sequentially from left to right, looping after all are lit, with a 1500–2000ms period.",
+    "motionSourceSlide": 7,
+    "standardMotion": {
+      "min": 0,
+      "max": 1,
+      "period": 1500,
+      "kind": "fill",
+      "periodMin": 1500,
+      "periodMax": 2000
+    }
   },
   {
     "id": "haier_common_monitoring_good_matrix",
@@ -759,10 +1287,19 @@ const LIGHTING_SCENES = [
     "rhythm": "MATRIX_MONITOR",
     "rhythmType": "slow_breath",
     "params": "breathBrightMin:.2,breathBrightMax:1,breathPeriod:4e3",
-    "description": "监测状态优。绿色呼吸，亮度30%-100%均匀变化，4秒周期。",
-    "descriptionEn": "Monitoring status good. Green breath, brightness 30%-100% uniform change, 4s cycle.",
+    "description": "监测状态为优。",
+    "descriptionEn": "The monitored condition is good.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "绿色正弦波弱呼吸，亮度在 5%–100% 间变化，周期 4 秒。",
+    "motionRuleEn": "Green sine breathing from 5% to 100% brightness over a 4-second cycle.",
+    "motionSourceSlide": 8,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 4000,
+      "kind": "breath"
+    }
   },
   {
     "id": "haier_common_monitoring_moderate_matrix",
@@ -775,10 +1312,19 @@ const LIGHTING_SCENES = [
     "rhythm": "MATRIX_MONITOR",
     "rhythmType": "slow_breath",
     "params": "breathBrightMin:.2,breathBrightMax:1,breathPeriod:4e3",
-    "description": "监测状态良。橙色呼吸，4秒周期。",
-    "descriptionEn": "Monitoring status fair. Orange breath, 4s cycle.",
+    "description": "监测状态为良。",
+    "descriptionEn": "The monitored condition is fair.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "橙色正弦波弱呼吸，亮度在 5%–100% 间变化，周期 4 秒。",
+    "motionRuleEn": "Orange sine breathing from 5% to 100% brightness over a 4-second cycle.",
+    "motionSourceSlide": 8,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 4000,
+      "kind": "breath"
+    }
   },
   {
     "id": "haier_common_monitoring_poor_matrix",
@@ -791,10 +1337,19 @@ const LIGHTING_SCENES = [
     "rhythm": "MATRIX_MONITOR",
     "rhythmType": "slow_breath",
     "params": "breathBrightMin:.2,breathBrightMax:1,breathPeriod:4e3",
-    "description": "空气质量差，以红色反馈，需要用户关注并处理。",
-    "descriptionEn": "Air quality is poor. Red feedback calls for user attention and action.",
+    "description": "监测状态为差。",
+    "descriptionEn": "The monitored condition is poor.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "红色正弦波弱呼吸，亮度在 5%–100% 间变化，周期 4 秒。",
+    "motionRuleEn": "Red sine breathing from 5% to 100% brightness over a 4-second cycle.",
+    "motionSourceSlide": 8,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 4000,
+      "kind": "breath"
+    }
   },
   {
     "id": "haier_common_ai_perceiving",
@@ -810,7 +1365,18 @@ const LIGHTING_SCENES = [
     "description": "AI 正在输出信息或执行功能，流光从中心向两侧对称流动，配合五色渐变反馈交互状态。",
     "descriptionEn": "AI lighting flows symmetrically from the center to both edges with a five-color gradient.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "彩色渐变，正弦波流光从中心向两侧对称循环流动，波长为灯条长度的 1/2；速度由呼吸周期与相位步决定，建议周期 2 秒。",
+    "motionRuleEn": "A multicolor sine wave flows symmetrically from the center to both edges. Wavelength is half the strip length; breathing period and phase step determine speed. Recommended period: 2 seconds.",
+    "motionSourceSlide": 10,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 2000,
+      "gradient": true,
+      "gradientPeriod": 2500,
+      "kind": "outward"
+    }
   },
   {
     "id": "haier_common_ai_thinking_strong",
@@ -826,7 +1392,20 @@ const LIGHTING_SCENES = [
     "description": "AI 正在思考分析，钟摆流光往返移动，配合五色渐变反馈处理过程。",
     "descriptionEn": "AI is analyzing. A pendulum wave moves back and forth with a five-color gradient.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "彩色渐变，钟摆流光往返移动；根据思考强弱，周期可在 1–2.5 秒内选择。",
+    "motionRuleEn": "A multicolor pendulum wave moves back and forth; select a period between 1 and 2.5 seconds for the thinking intensity.",
+    "motionSourceSlide": 10,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 1200,
+      "gradient": true,
+      "gradientPeriod": 2500,
+      "kind": "pendulum",
+      "periodMin": 1000,
+      "periodMax": 2500
+    }
   },
   {
     "id": "haier_common_ai_output",
@@ -842,7 +1421,18 @@ const LIGHTING_SCENES = [
     "description": "AI 正在获取信息，流光从两侧向中心对称流动，配合五色渐变反馈交互状态。",
     "descriptionEn": "AI lighting flows symmetrically from both edges to the center with a five-color gradient.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "彩色渐变，正弦波流光从两侧向中心对称循环流动，波长为灯条长度的 1/2；速度由呼吸周期与相位步决定，建议周期 2 秒。",
+    "motionRuleEn": "A multicolor sine wave flows symmetrically from both edges toward the center. Wavelength is half the strip length; breathing period and phase step determine speed. Recommended period: 2 seconds.",
+    "motionSourceSlide": 10,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 2000,
+      "gradient": true,
+      "gradientPeriod": 2500,
+      "kind": "inward"
+    }
   },
   {
     "id": "haier_common_voice_responding",
@@ -858,7 +1448,18 @@ const LIGHTING_SCENES = [
     "description": "用户说话时，灯光向中心收缩后向外扩张，配合五色渐变反馈语音交互。",
     "descriptionEn": "While the user speaks, lighting contracts toward the center and expands outward with a five-color gradient.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "彩色渐变，向心收缩再离心扩张，幅度呼应声音音量和语气；适用于用户说话与机器说话。",
+    "motionRuleEn": "Multicolor lighting contracts toward the center and expands outward; its amplitude follows speech volume and intonation for both user and device speech.",
+    "motionSourceSlide": 10,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 500,
+      "gradient": true,
+      "gradientPeriod": 2500,
+      "kind": "voice"
+    }
   },
   {
     "id": "haier_common_ai_input_dot",
@@ -874,7 +1475,20 @@ const LIGHTING_SCENES = [
     "description": "AI 与语音交互中，单点灯光以呼吸与五色渐变反馈交互状态。",
     "descriptionEn": "A single LED communicates AI and voice interaction with breathing and a five-color gradient.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "彩色渐变，渐亮 600ms、保持亮度 600ms 后突灭，周期 1200ms；信息获取、结果输出与语音说话采用相同动效。",
+    "motionRuleEn": "A multicolor pulse rises for 600ms, holds for 600ms, then snaps off, repeating every 1200ms. Input, output, and speech use this same pattern.",
+    "motionSourceSlide": 10,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 1200,
+      "gradient": true,
+      "gradientPeriod": 2500,
+      "kind": "pulse",
+      "rise": 600,
+      "hold": 600
+    }
   },
   {
     "id": "haier_common_ai_input_matrix",
@@ -890,7 +1504,18 @@ const LIGHTING_SCENES = [
     "description": "AI 正在输出信息或执行功能，流光从两侧向中心对称流动，配合五色渐变反馈交互状态。",
     "descriptionEn": "AI lighting flows symmetrically from both edges to the center with a five-color gradient.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "彩色渐变，正弦波流光从中心向两侧对称循环流动，波长为灯条长度的 1/2；速度由呼吸周期与相位步决定，建议周期 2 秒。",
+    "motionRuleEn": "A multicolor sine wave flows symmetrically from the center to both edges. Wavelength is half the strip length; breathing period and phase step determine speed. Recommended period: 2 seconds.",
+    "motionSourceSlide": 10,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 2000,
+      "gradient": true,
+      "gradientPeriod": 2500,
+      "kind": "outward"
+    }
   },
   {
     "id": "haier_common_ai_thinking_strong_matrix",
@@ -906,7 +1531,20 @@ const LIGHTING_SCENES = [
     "description": "AI 正在思考分析，钟摆流光往返移动，配合五色渐变反馈处理过程。",
     "descriptionEn": "AI is analyzing. A pendulum wave moves back and forth with a five-color gradient.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "彩色渐变，钟摆流光往返移动；根据思考强弱，周期可在 1–2.5 秒内选择。",
+    "motionRuleEn": "A multicolor pendulum wave moves back and forth; select a period between 1 and 2.5 seconds for the thinking intensity.",
+    "motionSourceSlide": 10,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 1450,
+      "gradient": true,
+      "gradientPeriod": 2500,
+      "kind": "pendulum",
+      "periodMin": 1000,
+      "periodMax": 2500
+    }
   },
   {
     "id": "haier_common_ai_output_matrix",
@@ -922,7 +1560,18 @@ const LIGHTING_SCENES = [
     "description": "AI 正在获取信息，流光从中心向两侧对称流动，配合五色渐变反馈交互状态。",
     "descriptionEn": "AI lighting flows symmetrically from the center to both edges with a five-color gradient.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "彩色渐变，正弦波流光从两侧向中心对称循环流动，波长为灯条长度的 1/2；速度由呼吸周期与相位步决定，建议周期 2 秒。",
+    "motionRuleEn": "A multicolor sine wave flows symmetrically from both edges toward the center. Wavelength is half the strip length; breathing period and phase step determine speed. Recommended period: 2 seconds.",
+    "motionSourceSlide": 10,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 2000,
+      "gradient": true,
+      "gradientPeriod": 2500,
+      "kind": "inward"
+    }
   },
   {
     "id": "haier_common_voice_responding_matrix",
@@ -938,6 +1587,17 @@ const LIGHTING_SCENES = [
     "description": "用户说话时，灯光向中心收缩后向外扩张，配合五色渐变反馈语音交互。",
     "descriptionEn": "While the user speaks, lighting contracts toward the center and expands outward with a five-color gradient.",
     "notes": "",
-    "notesEn": ""
+    "notesEn": "",
+    "motionRule": "彩色渐变，向心收缩再离心扩张，幅度呼应声音音量和语气；适用于用户说话与机器说话。",
+    "motionRuleEn": "Multicolor lighting contracts toward the center and expands outward; its amplitude follows speech volume and intonation for both user and device speech.",
+    "motionSourceSlide": 10,
+    "standardMotion": {
+      "min": 0.05,
+      "max": 1,
+      "period": 500,
+      "gradient": true,
+      "gradientPeriod": 2500,
+      "kind": "voice"
+    }
   }
 ];
