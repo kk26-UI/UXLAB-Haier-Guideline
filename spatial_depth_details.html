@@ -40,7 +40,7 @@
     main section.glass-panel h2{font-size:1.5rem!important;line-height:2rem!important;color:#1d1d1f!important}
     @media(max-width:767px){main section.glass-panel{padding:1.5rem!important}}
 /* ==================================================
-   信息架构 / 交互逻辑 / 页面布局原则卡片
+   信息架构 / 交互逻辑 / 页面布局规则卡片
 ================================================== */
 
 /* 一行四个 */
@@ -51,17 +51,17 @@
   row-gap: 32px;
 
   /* 每个板块从01重新编号 */
-  counter-reset: 原则-number;
+  counter-reset: rule-number;
 }
 
-/* 单个原则 */
+/* 单个规则 */
 .ia-seven-item {
   min-width: 0;
   display: flex;
   flex-direction: column;
 
   /* 自动编号递增 */
-  counter-increment: 原则-number;
+  counter-increment: rule-number;
 }
 
 /* 图片容器 */
@@ -84,7 +84,7 @@
   object-fit: contain;
 }
 
-/* 图片下方的原则文字 */
+/* 图片下方的规则文字 */
 .ia-seven-item h3 {
   order: 2;
   min-height: 76px;
@@ -99,7 +99,7 @@
 
 /* 第三种方案：RULE 01 + 横向细线 */
 .ia-seven-item h3::before {
-  content: "原则 " counter(原则-number, decimal-leading-zero);
+  content: "规则 " counter(rule-number, decimal-leading-zero);
   display: block;
 
   margin-bottom: 7px;
@@ -139,7 +139,7 @@
   }
 }
 /* ==================================================
-   原则卡片：上方图片 + 下方说明文字
+   规则卡片：上方图片 + 下方说明文字
 ================================================== */
 
 /* 每行4张卡片 */
@@ -150,7 +150,7 @@
   align-items: stretch;
 
   /* 每个板块从01重新编号 */
-  counter-reset: 原则-number;
+  counter-reset: rule-number;
 }
 
 /* 完整卡片 */
@@ -170,7 +170,7 @@
     0 4px 14px rgba(34, 131, 226, 0.04),
     0 12px 30px rgba(15, 23, 42, 0.035);
 
-  counter-increment: 原则-number;
+  counter-increment: rule-number;
 }
 
 /* 图片区域 */
@@ -220,7 +220,7 @@
 
 /* RULE 01 + 右侧细线 */
 .ia-seven-item h3::before {
-  content: "原则 " counter(原则-number, decimal-leading-zero);
+  content: "规则 " counter(rule-number, decimal-leading-zero);
   display: block;
 
   margin-bottom: 8px;
@@ -309,7 +309,7 @@
 
         </section>
 
-<!-- 信息架构：8 条原则 -->
+<!-- 信息架构：8 条规则 -->
 <section id="architecture" class="glass-panel p-6 md:p-10 mb-10 scroll-mt-8">
 
   <div class="mb-8">
@@ -323,7 +323,7 @@
 
   <div class="ia-seven-grid">
 
-    <!-- 原则 01 -->
+    <!-- 规则 01 -->
     <article class="ia-seven-item">
       <h3 data-i18n-zh="同类信息应同组呈现；不同类信息应保持清晰边界，避免混淆。" data-i18n-en="Group related information together. Keep unrelated information clearly separated.">同类信息应同组呈现；不同类信息应保持清晰边界，避免混淆。</h3>
       <div class="ia-image-box">
@@ -335,7 +335,7 @@
       </div>
     </article>
 
-    <!-- 原则 02 -->
+    <!-- 规则 02 -->
     <article class="ia-seven-item">
       <h3 data-i18n-zh="信息层级应控制在三级以内，降低用户理解与查找成本。" data-i18n-en="Limit information hierarchy to three levels to make content easier to understand and find.">信息层级应控制在三级以内，降低用户理解与查找成本。</h3>
       <div class="ia-image-box">
@@ -346,18 +346,18 @@
       </div>
     </article>
 
-    <!-- 原则 03 -->
+    <!-- 规则 03 -->
     <article class="ia-seven-item">
-      <h3 data-i18n-zh="导航覆盖任务所需通路，确保进出、上下、前后交互闭环。" data-i18n-en="Cover all required task paths, with complete entry, exit, upward, downward, forward, and back navigation.">导航覆盖任务所需通路，确保进出、上下、前后交互闭环。</h3>
+      <h3 data-i18n-zh="标明当前页面或阶段，让用户清楚上一步是什么、下一步将进入哪个页面。" data-i18n-en="Show the current page or stage so users know which step they came from and which page comes next.">标明当前页面或阶段，让用户清楚上一步是什么、下一步将进入哪个页面。</h3>
       <div class="ia-image-box">
         <img src="assets/basic_design_rules/ia-rule-03.png"
-  alt="同类信息分组示意图" data-i18n-alt-zh="同类信息分组示意图" data-i18n-alt-en="Complete task navigation paths"
+  alt="当前位置与前后页面的导航关系示意图" data-i18n-alt-zh="当前位置与前后页面的导航关系示意图" data-i18n-alt-en="Navigation between the current, previous and next pages"
   class="scale-[1]"
 >
       </div>
     </article>
 
-    <!-- 原则 04 -->
+    <!-- 规则 04 -->
     <article class="ia-seven-item">
       <h3 data-i18n-zh="同层级信息并列展开，不同层级信息避免混排与交叉嵌套。" data-i18n-en="Present peer information side by side. Avoid mixing levels or nesting information across them.">同层级信息并列展开，不同层级信息避免混排与交叉嵌套。</h3>
       <div class="ia-image-box">
@@ -368,7 +368,7 @@
       </div>
     </article>
 
-    <!-- 原则 05 -->
+    <!-- 规则 05 -->
     <article class="ia-seven-item">
       <h3 data-i18n-zh="重要消息即时呈现，通过全局推送、聚焦提示等方式强化触达。" data-i18n-en="Show important messages promptly. Reinforce visibility through global notifications and prominent alerts.">重要消息即时呈现，通过全局推送、聚焦提示等方式强化触达。</h3>
       <div class="ia-image-box">
@@ -379,7 +379,7 @@
       </div>
     </article>
 
-    <!-- 原则 06 -->
+    <!-- 规则 06 -->
     <article class="ia-seven-item">
       <h3 data-i18n-zh="区分信息主次，常用信息优先呈现，非必要信息适度隐藏。" data-i18n-en="Prioritize information: show frequently used content first and hide unnecessary details when appropriate.">区分信息主次，常用信息优先呈现，非必要信息适度隐藏。</h3>
       <div class="ia-image-box">
@@ -390,7 +390,7 @@
       </div>
     </article>
 
-    <!-- 原则 07 -->
+    <!-- 规则 07 -->
 <article class="ia-seven-item">
   <h3 data-i18n-zh="同一信息状态采用统一语义与视觉表达，确保识别一致性。" data-i18n-en="Use consistent meanings and visual expressions for the same information state to ensure recognition.">同一信息状态采用统一语义与视觉表达，确保识别一致性。</h3>
   <div class="ia-image-box">
@@ -401,7 +401,7 @@
   </div>
 </article>
 
-    <!-- 原则 08 -->
+    <!-- 规则 08 -->
     <article class="ia-seven-item">
       <h3 data-i18n-zh="功能状态命名统一、通俗易懂，避免工程化和内部化表述。" data-i18n-en="Use consistent, plain-language names for functions and states. Avoid engineering jargon and internal terms.">功能状态命名统一、通俗易懂，避免工程化和内部化表述。</h3>
       <div class="ia-image-box">
@@ -414,7 +414,7 @@
 
   </div>
 </section>
-<!-- 交互逻辑：8 条原则 -->
+<!-- 交互逻辑：8 条规则 -->
 <section id="interaction-logic" class="glass-panel p-6 md:p-10 mb-10 scroll-mt-8">
 
   <div class="mb-8">
@@ -428,7 +428,7 @@
 
   <div class="ia-seven-grid">
 
-    <!-- 原则 01 -->
+    <!-- 规则 01 -->
     <article class="ia-seven-item">
       <h3 data-i18n-zh="主任务按自然顺序组织，保持操作方向一致，避免跳转与折返。" data-i18n-en="Organize the main task in a natural sequence. Keep actions moving in a consistent direction and avoid jumps or backtracking.">主任务按自然顺序组织，保持操作方向一致，避免跳转与折返。</h3>
       <div class="ia-image-box">
@@ -439,7 +439,7 @@
       </div>
     </article>
 
-    <!-- 原则 02 -->
+    <!-- 规则 02 -->
     <article class="ia-seven-item">
       <h3 data-i18n-zh="合理规划操作区与显示区，避免手部遮挡关键信息。" data-i18n-en="Plan control and display areas so the operating hand does not obscure key information.">合理规划操作区与显示区，避免手部遮挡关键信息。</h3>
       <div class="ia-image-box">
@@ -450,7 +450,7 @@
       </div>
     </article>
 
-    <!-- 原则 03 -->
+    <!-- 规则 03 -->
     <article class="ia-seven-item">
       <h3 data-i18n-zh="操作与反馈位置对应，优先遵循右控左显、下控上显。" data-i18n-en="Align controls with feedback. Prefer controls to the right of displays or below them.">操作与反馈位置对应，优先遵循右控左显、下控上显。</h3>
       <div class="ia-image-box">
@@ -461,7 +461,7 @@
       </div>
     </article>
 
-    <!-- 原则 04 -->
+    <!-- 规则 04 -->
     <article class="ia-seven-item">
       <h3 data-i18n-zh="明确区分可交互控件与纯显示内容，确保操作入口易识别。" data-i18n-en="Clearly distinguish interactive controls from display-only content so users can easily identify available actions.">明确区分可交互控件与纯显示内容，确保操作入口易识别。</h3>
       <div class="ia-image-box">
@@ -472,7 +472,7 @@
       </div>
     </article>
 
-    <!-- 原则 05 -->
+    <!-- 规则 05 -->
     <article class="ia-seven-item">
       <h3 data-i18n-zh="操作反馈及时明确，关键操作结合视觉、听觉或触觉等多通道反馈。" data-i18n-en="Provide prompt, clear feedback. Combine visual, auditory, or tactile feedback for key actions.">操作反馈及时明确，关键操作结合视觉、听觉或触觉等多通道反馈。</h3>
       <div class="ia-image-box">
@@ -483,7 +483,7 @@
       </div>
     </article>
 
-    <!-- 原则 06 -->
+    <!-- 规则 06 -->
     <article class="ia-seven-item">
       <h3 data-i18n-zh="同类功能统一触发方式、操作步骤及反馈逻辑，保持交互一致性。" data-i18n-en="Use consistent triggers, steps, and feedback for similar functions.">同类功能统一触发方式、操作步骤及反馈逻辑，保持交互一致性。</h3>
       <div class="ia-image-box">
@@ -494,7 +494,7 @@
       </div>
     </article>
 
-    <!-- 原则 07 -->
+    <!-- 规则 07 -->
     <article class="ia-seven-item">
       <h3 data-i18n-zh="减少复合按键与长按操作，必要时明确标注触发方式。" data-i18n-en="Minimize button combinations and long presses. Clearly label the trigger method when they are necessary.">减少复合按键与长按操作，必要时明确标注触发方式。</h3>
       <div class="ia-image-box">
@@ -505,7 +505,7 @@
       </div>
     </article>
 
-    <!-- 原则 08 -->
+    <!-- 规则 08 -->
     <article class="ia-seven-item">
       <h3 data-i18n-zh="页面聚焦单一核心任务，突出主要操作，减少无关信息干扰。" data-i18n-en="Focus each page on one core task. Emphasize the primary action and reduce irrelevant information.">页面聚焦单一核心任务，突出主要操作，减少无关信息干扰。</h3>
       <div class="ia-image-box">
@@ -518,7 +518,7 @@
 
   </div>
 </section>
-<!-- 页面布局：8 条原则 -->
+<!-- 页面布局：8 条规则 -->
 <section id="page-layout" class="glass-panel p-6 md:p-10 mb-10 scroll-mt-8">
 
   <div class="mb-8">
@@ -532,7 +532,7 @@
 
   <div class="ia-seven-grid">
 
-    <!-- 原则 01 -->
+    <!-- 规则 01 -->
     <article class="ia-seven-item">
       <h3 data-i18n-zh="合理分配元素位置、尺寸与间距，保持布局均衡，避免过密或分散。" data-i18n-en="Balance element positions, sizes, and spacing. Avoid overly dense or scattered layouts.">合理分配元素位置、尺寸与间距，保持布局均衡，避免过密或分散。</h3>
       <div class="ia-image-box">
@@ -543,7 +543,7 @@
       </div>
     </article>
 
-    <!-- 原则 02 -->
+    <!-- 规则 02 -->
     <article class="ia-seven-item">
       <h3 data-i18n-zh="跨页面及同类产品保持核心操作控件位置一致，降低寻找成本。" data-i18n-en="Keep core controls in consistent positions across pages and similar products to make them easier to find.">跨页面及同类产品保持核心操作控件位置一致，降低寻找成本。</h3>
       <div class="ia-image-box">
@@ -554,7 +554,7 @@
       </div>
     </article>
 
-    <!-- 原则 03 -->
+    <!-- 规则 03 -->
     <article class="ia-seven-item">
       <h3 data-i18n-zh="同类信息集中成组，依据使用频率与重要度突出核心内容。" data-i18n-en="Group similar information together. Emphasize core content based on frequency of use and importance.">同类信息集中成组，依据使用频率与重要度突出核心内容。</h3>
       <div class="ia-image-box">
@@ -565,7 +565,7 @@
       </div>
     </article>
 
-    <!-- 原则 04 -->
+    <!-- 规则 04 -->
     <article class="ia-seven-item">
       <h3 data-i18n-zh="参数控件与数值就近布局，统一增减调节与选项切换的符号。" data-i18n-en="Place parameter controls near their values. Use consistent symbols for value adjustment and option switching.">参数控件与数值就近布局，统一增减调节与选项切换的符号。</h3>
       <div class="ia-image-box">
@@ -576,7 +576,7 @@
       </div>
     </article>
 
-    <!-- 原则 05 -->
+    <!-- 规则 05 -->
     <article class="ia-seven-item">
       <h3 data-i18n-zh="选择控件与对应选项相邻，保持明确映射，避免跨区域操作。" data-i18n-en="Place selection controls beside their options with clear mappings. Avoid interactions across distant areas.">选择控件与对应选项相邻，保持明确映射，避免跨区域操作。</h3>
       <div class="ia-image-box">
@@ -587,7 +587,7 @@
       </div>
     </article>
 
-    <!-- 原则 06 -->
+    <!-- 规则 06 -->
     <article class="ia-seven-item">
       <h3 data-i18n-zh="通过位置、尺寸、对比度及留白突出核心信息，形成视觉焦点。" data-i18n-en="Use position, size, contrast, and white space to emphasize key information and create a visual focal point.">通过位置、尺寸、对比度及留白突出核心信息，形成视觉焦点。</h3>
       <div class="ia-image-box">
@@ -598,7 +598,7 @@
       </div>
     </article>
 
-    <!-- 原则 07 -->
+    <!-- 规则 07 -->
     <article class="ia-seven-item">
       <h3 data-i18n-zh="高频功能与关键操作集中在易识别、易触达区域，减少操作距离。" data-i18n-en="Group frequent functions and key actions in easy-to-identify, easy-to-reach areas to reduce movement.">高频功能与关键操作集中在易识别、易触达区域，减少操作距离。</h3>
       <div class="ia-image-box">
@@ -609,7 +609,7 @@
       </div>
     </article>
 
-    <!-- 原则 08 -->
+    <!-- 规则 08 -->
     <article class="ia-seven-item">
       <h3 data-i18n-zh="明确区分操作区与显示区，突出主要入口，集中布局高频触点。" data-i18n-en="Clearly separate controls from displays. Emphasize primary actions and group frequently used touch targets.">明确区分操作区与显示区，突出主要入口，集中布局高频触点。</h3>
       <div class="ia-image-box">

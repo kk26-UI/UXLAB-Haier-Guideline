@@ -4,7 +4,7 @@
   const selected = { form: 'line' };
   const formNames = { dot: t('单点 LED', 'Single LED'), line: t('8 点 LED 灯带', '8-pixel LED strip'), matrix: t('50 × 50 LED 点阵屏', '50 × 50 LED matrix') };
   const groups = [
-    ['power', t('开关机 / 人感', 'Power / Presence'), t('以海尔品牌主色反馈启动、唤醒与关机。', 'Haier brand color communicates start-up, wake-up, and shutdown.')],
+    ['power', t('开关机 / 人感', 'Power / Presence'), t('以灯光主色反馈启动、唤醒与关机。', 'The primary lighting color communicates start-up, wake-up, and shutdown.')],
     ['status', t('状态', 'Status'), t('表达功能运行、完成、监测与待机状态。', 'Communicate function operation, completion, monitoring, and standby.')],
     ['alert', t('提醒', 'Alerts'), t('以橙色区分一般警报，以红色表达故障与风险。', 'Orange indicates general warnings; red indicates faults and risks.')],
     ['ai', t('AI 与语音', 'AI & Voice'), t('以五色循环渐变表达信息获取、思考分析、结果输出与用户语音交互。', 'A repeating five-color gradient communicates input, analysis, result output, and user speech.')]

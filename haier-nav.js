@@ -15,7 +15,7 @@ const HAIER_NAV_GROUPS = [
       { label: '2.1.1 色彩', href: 'color_details.html', page: 'color_details.html', child: true },
       { label: '2.1.2 字体', href: 'typography_details.html', page: 'typography_details.html', child: true },
       { label: '2.1.3 图标', href: 'iconography_details.html', page: 'iconography_details.html', child: true },
-      { label: '2.1.4 材质', href: 'materials_lighting_details.html', page: 'materials_lighting_details.html', child: true },
+      { label: '2.1.4 界面材质', href: 'materials_lighting_details.html', page: 'materials_lighting_details.html', child: true },
       { label: '2.1.5 背景', href: 'background_details.html', page: 'background_details.html', child: true },
       { label: '2.1.6 栅格', href: 'grid_system_details.html', page: 'grid_system_details.html', child: true },
       { label: '2.2 信息架构', id: 'foundations-layout', page: 'foundations.html', disabled: true },
@@ -105,7 +105,7 @@ const HAIER_NAV_LABEL_EN = {
   '2.1.1 色彩规范': '2.1.1 Color',
   '2.1.2 字体规范': '2.1.2 Typography',
   '2.1.3 图标规范': '2.1.3 Iconography',
-  '2.1.4 材质': '2.1.4 Material',
+  '2.1.4 界面材质': '2.1.4 UI Materials',
   '2.1.5 背景': '2.1.5 Background',
   '2.2 信息架构': '2.2 Information Architecture',
   '2.2.1 信息与交互': '2.2.1 Information & Interaction',
@@ -285,48 +285,23 @@ const HAIER_NAV_LABEL_EN = {
     '卡片/列表容器。中度模糊。': 'Card and list containers with medium blur.',
     '浮层与弹窗。强烈边缘高光。': 'Overlays and dialogs with stronger edge highlights.',
     '材质通过透光、模糊、明暗与阴影建立前后关系。海尔多终端界面以清晰、安静、可信为前提：材质负责区分内容与功能，阴影只负责表达真实的悬浮层级。': 'Materials establish foreground and background relationships through translucency, blur, light, and shadow. Across Haier devices, clarity, calmness, and trust come first: materials separate content from functionality, while shadows communicate genuine elevation only.',
-    '设计原则': 'Design Principles',
+    '设计规则': 'Design Rules',
     '材质不是装饰滤镜。先确定元素在任务中的语义与层级，再选择视觉表现；任何效果都不能牺牲状态识别、文本对比度和操作确定性。': 'Materials are not decorative filters. Define an element’s meaning and hierarchy within the task before choosing its visual treatment; no effect may compromise state recognition, text contrast, or interaction certainty.',
     '内容优先': 'Content First',
     '设备状态、环境数据和主任务始终清晰。材质只能帮助理解，不得与内容争夺注意力。': 'Device status, environmental data, and the primary task must remain clear. Materials should aid understanding without competing with content.',
     '语义选材': 'Choose by Meaning',
-    '同一用途跨端使用同一材质角色，不以“更亮、更透明、更科技”作为选择依据。': 'Use the same material role for the same purpose across devices. Do not choose materials simply because they look brighter, more transparent, or more technological.',
+    '同一用途在不同设备上使用相同的材质，便于用户识别内容和操作。': 'Use the same material for the same purpose across devices so users can recognize content and controls.',
     '克制分层': 'Layer with Restraint',
     '内容层保持稳定，功能层按需浮现。一个视图原则上只保留一个最高悬浮层级。': 'Keep the content layer stable and reveal the functional layer only when needed. As a rule, each view should have only one highest elevation level.',
     '层级材质': 'Hierarchy Materials',
-    '针对家电屏、移动端、TV 与中控屏的高频场景，材质分为稳定内容层与临时功能层。透明度越高，信息承载能力越低；文本越多，材质越应接近不透明。': 'For common appliance display, mobile, TV, and control-panel scenarios, materials are divided into a stable content layer and a temporary functional layer. Greater transparency supports less information; text-heavy surfaces should be closer to opaque.',
+    '浅色和深色模式共用四种背景模糊效果。切换模式时，调整白色填充的不透明度，保持模糊半径不变。': 'Light and dark modes share four background blur styles. Adjust the opacity of the white fill when switching modes and keep the blur radius unchanged.',
     '深色背景': 'Dark Background',
     '浅色背景': 'Light Background',
-    '材质颜色保持白色透明层；深色背景使用白色前景，浅色背景切换为深色前景，并通过轻量描边保持边界。': 'Keep the material as a translucent white layer. Use white foreground content on dark backgrounds, switch to dark foreground content on light backgrounds, and preserve boundaries with a subtle outline.',
-    '材质角色与 Token': 'Material Roles and Tokens',
-    '角色 / Token': 'Role / Token',
-    '视觉定义': 'Visual Definition',
-    '推荐场景': 'Recommended Use',
-    '限制': 'Constraints',
-    '深色背景 38% / 浅色背景 72%；blur 12': 'Dark background 38% / Light background 72%; blur 12',
-    '深色背景 28% / 浅色背景 56%；blur 24': 'Dark background 28% / Light background 56%; blur 24',
-    '深色背景 18% / 浅色背景 42%；blur 14': 'Dark background 18% / Light background 42%; blur 14',
-    '深色背景 10% / 浅色背景 28%；blur 8': 'Dark background 10% / Light background 28%; blur 8',
-    '浅色 82% / 深色 78%；blur 12': 'Light 82% / Dark 78%; blur 12',
+    '材质参数与应用场景': 'Material Specifications and Use Cases',
     '数据密集卡片、设置页、长文本、告警详情': 'Data-dense cards, settings, long-form text, and alert details',
-    '默认内容材质；复杂背景下优先保证可读性': 'Default content material; prioritize readability on complex backgrounds',
-    '浅色 62% / 深色 58%；blur 24': 'Light 62% / Dark 58%; blur 24',
     '内容分组、状态卡片、侧栏、设备概览': 'Content groups, status cards, sidebars, and device overviews',
-    '仅承载短文本；复杂背景上切换为 Solid': 'Use for short text only; switch to Solid on complex backgrounds',
-    '浅色 34% / 深色 28%；blur 14': 'Light 34% / Dark 28%; blur 14',
     '临时控制盘、导航浮层、弹窗、底部面板': 'Temporary controls, navigation overlays, dialogs, and bottom sheets',
-    '只用于功能层；同屏不超过 2 个独立区域': 'Functional layer only; no more than two independent regions per screen',
-    '浅色 16% / 深色 12%；blur 8': 'Light 16% / Dark 12%; blur 8',
-    '冷蓝暗层 56%；blur 12': 'Cool-blue dark layer 56%; blur 12',
-    '冷蓝暗层 42%；blur 24': 'Cool-blue dark layer 42%; blur 24',
-    '冷蓝暗层 28%；blur 14': 'Cool-blue dark layer 28%; blur 14',
-    '冷蓝暗层 16%；blur 8': 'Cool-blue dark layer 16%; blur 8',
-    '白色层 38%；blur 12': 'White layer 38%; blur 12',
-    '白色层 28%；blur 24': 'White layer 28%; blur 24',
-    '白色层 18%；blur 14': 'White layer 18%; blur 14',
-    '白色层 10%；blur 8': 'White layer 10%; blur 8',
     '照片、视频、摄像头画面上的快捷控制': 'Quick controls over photos, video, and camera feeds',
-    '仅限视觉丰富且持续可见的媒体背景': 'Only for visually rich media backgrounds that remain visible',
     '材质使用规则': 'Material Usage Rules',
     '层级边界': 'Layer Boundaries',
     '内容层使用 Solid / Soft；临时导航与控制使用 Focus / Media。禁止在普通内容卡片中使用功能层材质。': 'Use Solid / Soft for the content layer and Focus / Media for temporary navigation and controls. Do not use functional-layer materials on ordinary content cards.',
@@ -338,47 +313,28 @@ const HAIER_NAV_LABEL_EN = {
     '移动端与高性能中控可使用实时模糊；家电 TFT、低算力屏和 LED 映射为预混合实色。跨端保持角色、层级与对比度一致。': 'Mobile devices and high-performance control panels may use real-time blur; appliance TFTs, constrained displays, and LEDs should map to premixed solid colors. Keep roles, hierarchy, and contrast consistent across devices.',
     '无障碍降级': 'Accessibility Fallback',
     '系统开启“降低透明度”或设备处于节能/高亮环境时，Soft、Focus、Media 自动切换为对应的高不透明表面，并保留边界与层级。': 'When Reduce Transparency is enabled, or the device is in power-saving mode or a bright environment, Soft, Focus, and Media switch to corresponding high-opacity surfaces while preserving boundaries and hierarchy.',
-    '阴影的材质': 'Shadow Materials',
-    '阴影模拟统一、柔和的顶部环境光，用于说明元素离开承载面的距离。海尔界面不使用阴影制造装饰性立体感；层级越高，阴影位移、模糊和扩散越大，但边缘始终克制。': 'Shadows simulate a consistent, soft overhead light and indicate how far an element sits above its surface. Haier interfaces do not use shadows for decorative dimensionality; higher layers use greater offset, blur, and spread while keeping edges restrained.',
-    '承载面': 'Base Surface',
-    '可点击元素': 'Clickable Element',
-    '悬浮控件': 'Floating Control',
-    '面板 / 菜单': 'Panel / Menu',
-    '模态任务': 'Modal Task',
+    '阴影材质': 'Shadow Materials',
+    '统一使用顶部光源，阴影沿 Y 轴向下偏移。浅色模式的阴影使用 #101828。深色模式下，为悬浮元素添加 1 px 浅色描边。': 'Use overhead lighting so shadows fall along the positive Y axis. Use #101828 for shadows in light mode. In dark mode, add a 1 px light outline to elevated elements.',
+    '浅色阴影规格': 'Light Mode Shadow Specs',
+    '深色阴影规格': 'Dark Mode Shadow Specs',
     '层级': 'Level',
-    'Token / 参数': 'Token / Parameters',
     '使用场景': 'Use Case',
-    '行为': 'Behavior',
     '页面背景、嵌入式内容、普通列表': 'Page backgrounds, embedded content, and standard lists',
-    '依靠色差、间距或分隔线组织': 'Organize with color contrast, spacing, or dividers',
     '按钮、可点击卡片的静止态': 'Resting state of buttons and clickable cards',
-    '只提示可交互，不改变信息层级': 'Indicates interactivity without changing information hierarchy',
     '悬停卡片、悬浮快捷控制': 'Hover cards and floating quick controls',
-    '仅在元素确实离开承载面时出现': 'Use only when the element genuinely rises above its surface',
     '下拉菜单、底部面板、临时控制盘': 'Dropdown menus, bottom sheets, and temporary controls',
-    '背景降低竞争，前景焦点清晰': 'Reduce background competition and clarify foreground focus',
     '确认弹窗、关键告警、阻断式任务': 'Confirmation dialogs, critical alerts, and blocking tasks',
-    '必须配合背景遮罩；同屏只能有一个': 'Must use a backdrop; only one may appear on screen',
-    '光源与颜色': 'Light Source and Color',
-    '统一使用顶部环境光，Y 轴向下偏移；中性色阴影以': 'Use a consistent overhead ambient light with a downward Y-axis offset; use',
-    '为基色。深色模式降低黑色阴影效果，改用 1dp 浅色轮廓保持边界。': 'as the neutral shadow base. In dark mode, reduce black shadow and use a 1dp light outline to preserve boundaries.',
-    '交互变化': 'Interaction Changes',
-    '按下时降低一级或缩短阴影，悬停最多提高一级；层级变化需与位移或缩放方向一致，持续时间遵循动态效果规范。': 'On press, lower the elevation by one level or shorten the shadow; on hover, raise it by no more than one level. Elevation changes must match movement or scale direction and follow the motion guidelines.',
-    '使用与验收': 'Usage and Validation',
-    '应该': 'Do',
+    '注意事项': 'Key Considerations',
     '先确定内容层或功能层，再选择材质': 'Identify the content or functional layer before choosing a material',
     '复杂背景上提高不透明度并验证对比度': 'Increase opacity on complex backgrounds and verify contrast',
     '用 Solid 承载告警、数据和长文本': 'Use Solid for alerts, data, and long-form text',
     '让阴影、遮挡和焦点指向同一层级': 'Keep shadows, occlusion, and focus aligned to the same layer',
     '在真实家居光线与目标屏幕上验收': 'Validate under real household lighting on the target display',
-    '不应该': 'Don’t',
     '让整个页面和每张卡片都使用玻璃效果': 'Apply glass effects to the whole page and every card',
     '以透明度或阴影作为唯一状态提示': 'Use transparency or shadow as the only state indicator',
     '在图片上直接放置低对比文字与图标': 'Place low-contrast text and icons directly over images',
     '给嵌入式列表和小图标添加悬浮阴影': 'Add floating shadows to embedded lists and small icons',
     '在低性能设备上强制实时模糊': 'Force real-time blur on low-performance devices',
-    '验收基线：': 'Validation Baseline:',
-    '关闭模糊后层级仍可理解；开启降低透明度后信息无缺失；强光、暗光与复杂背景下主文本可读；同屏没有两个竞争的最高浮层；TFT 降级方案与移动端保持同一语义。': 'Hierarchy remains understandable without blur; no information is lost with Reduce Transparency enabled; primary text stays readable in bright light, low light, and over complex backgrounds; no two top-level overlays compete on one screen; TFT fallbacks preserve the same meaning as mobile.',
     '核心要素用于建立页面第一焦点，确保设备状态、主操作与关键反馈在首屏中稳定可见。': 'Hero elements establish the first focal point and keep device status, primary actions, and key feedback visible in the first viewport.',
     '主视觉应围绕当前任务组织，避免把装饰图形置于关键操作之上。核心操作区应保留稳定热区，便于用户形成肌肉记忆。': 'Hero visuals should be organized around the current task. Avoid placing decorative graphics above key actions, and keep stable touch zones for muscle memory.',
     '以一个清晰、稳定、可识别的视觉核心统领首屏，将设备当前最重要的状态、数值或任务置于用户视线与操作路径的中心。': 'Use one clear, stable, and recognizable visual core to lead the first viewport, placing the device’s most important state, value, or task at the center of attention and action.',
@@ -486,7 +442,7 @@ const HAIER_NAV_LABEL_EN = {
     '操作、输入、导航、数据与反馈组件。': 'Action, input, navigation, data, and feedback components.',
     'TFT、LED 与异形屏规范。': 'Guidelines for TFT, LED, and irregular displays.',
     'AI 视觉标准与使用标准。': 'AI visual standards and usage guidelines.',
-    'Haier Design 1.0.3 不仅是一套跨设备的 UI 库，更是一套连接屏幕显示、物理触觉、环境灯光与三维声音的“多感官编排系统”。我们以简约、清爽为基调，通过高度模块化的工程手段，赋能全品类家电产品的智能化进化。': 'Haier Design 1.0.3 is not only a cross-device UI library, but also a multisensory orchestration system connecting screen display, physical haptics, ambient lighting, and spatial sound. With a simple and fresh visual tone, highly modular engineering enables intelligent evolution across appliance categories.',
+    'Haier Design 1.0.4 不仅是一套跨设备的 UI 库，更是一套连接屏幕显示、物理触觉、环境灯光与三维声音的“多感官编排系统”。我们以简约、清爽为基调，通过高度模块化的工程手段，赋能全品类家电产品的智能化进化。': 'Haier Design 1.0.4 is not only a cross-device UI library, but also a multisensory orchestration system connecting screen display, physical haptics, ambient lighting, and spatial sound. With a simple and fresh visual tone, highly modular engineering enables intelligent evolution across appliance categories.',
     'Figma 中的标准预制件与组装逻辑。': 'Standard prefabs and assembly logic in Figma.',
     'Button 按钮、悬浮按钮、图标按钮等。': 'Buttons, floating buttons, icon buttons, and more.',
     'Checkbox、Radio、Switch、Slider 等筛选与控制组件。': 'Selection and control components such as checkbox, radio, switch, and slider.',
@@ -529,7 +485,6 @@ const HAIER_NAV_LABEL_EN = {
     '内部预览版，基础组件构想与概念验证。': 'Internal preview with initial component concepts and proof of concept.',
     '系统色彩用于统一品牌识别、状态反馈和跨设备视觉层级，点击色块可复制对应色值。': 'System colors unify brand identity, status feedback, and cross-device visual hierarchy. Click a swatch to copy its value.',
     '已复制色值到剪贴板': 'Color value copied to clipboard',
-    '主品牌色定义了 Haier Design 的核心视觉识别，并为重点操作与品牌场景提供统一基准。': 'Primary brand colors define the core visual identity of Haier Design and provide a unified baseline for key actions and brand scenarios.',
     '辅助色主要用于图表数据可视化、插画、标签分类等需要丰富色彩展现的场景。我们彻底摒弃了难以落地的渐变色条，采用了极具数学美感的': 'Auxiliary colors are mainly used for charts, illustration, tags, and other scenarios that need richer color expression. We avoid hard-to-implement gradients and use a mathematically structured',
     '进行规范管理。第 6 阶为基准主色。': 'for standardized management. Step 6 is the baseline main color.',
     '适老化视觉高亮设计': 'Age-friendly visual highlight design',
@@ -660,7 +615,7 @@ const HAIER_NAV_LABEL_EN = {
     '3.6 反馈与状态 Feedback Status': '3.6 Feedback & Status',
     '4. 硬件': '4. Hardware',
     '4.1 TFT 屏幕 TFT Screens': '4.1 TFT Screens',
-    '4.1.1 原则': '4.1.1 Principles',
+    '4.1.1 规则': '4.1.1 Rules',
     '4.1.2 尺寸 Dimensions': '4.1.2 Dimensions',
     '4.1.3 标准适配 Standard Adaptation': '4.1.3 Standard Adaptation',
     '4.2 LED 屏幕 LED Screens': '4.2 LED Screens',
@@ -677,7 +632,6 @@ const HAIER_NAV_LABEL_EN = {
     '8. 更新日志': '8. Changelog',
     '色彩规范': 'Color Guidelines',
     '1. 主品牌色': '1. Primary Brand Colors',
-    '主品牌色': 'Primary Brand Color',
     'Blue-1 (最浅)': 'Blue-1 (Lightest)',
     'Blue-6 (主色)': 'Blue-6 (Primary)',
     '2. 辅助色': '2. Auxiliary Colors',
@@ -841,7 +795,7 @@ const HAIER_NAV_LABEL_EN = {
   Object.assign(FALLBACK_I18N_EN, {
     '背景': 'Background',
     '背景是界面的情境感知层：建立空间纵深，辅助状态表达，同时绝不干扰前景任务、组件与文字。': 'Background is the interface’s contextual layer: it creates spatial depth and supports state expression without interfering with foreground tasks, components, or text.',
-    '核心设计原则': 'Core Design Principles',
+    '核心设计规则': 'Core Design Rules',
     '品牌一致性': 'Brand Consistency',
     '背景构建产品的数字环境，从旗舰 TFT 到基础 LED，均遵循统一的 Haier 品牌语言；不同设备的表达能力可以不同，品牌感知应一致。': 'Backgrounds shape the product’s digital environment. From flagship TFT displays to basic LED panels, all follow one Haier brand language; capabilities may differ, but brand perception remains consistent.',
     '辅助而非装饰': 'Support, Not Decoration',
@@ -880,7 +834,6 @@ const HAIER_NAV_LABEL_EN = {
     'A / B / C 光形及对应的界面适配效果，均裁取自 LED 附件；图片内容未重绘。': 'The A / B / C light forms and their interface adaptations are cropped from the supplied LED reference; the imagery has not been redrawn.',
     '界面适配效果': 'Interface Adaptation', 'A · 单点光晕提示核心状态': 'A · Single glow indicates the core state',
     'B · 菱形暗心包裹核心参数': 'B · Dark-center diamond contains the core value', 'C · 横向光带覆盖并列参数': 'C · Horizontal light band spans parallel values',
-    '验收要点': 'Acceptance Checklist', '应该': 'Do', '不应该': 'Don’t',
     '✓ 先识别主任务与关键参数，再感知背景情境': '✓ Make the primary task and key values readable before the background context',
     '✓ 让 AI 与常规模式保持明确的背景语义': '✓ Keep background semantics distinct between AI and standard modes',
     '✓ 复杂或过亮画面上启用遮罩或实色卡片': '✓ Use masks or opaque cards over complex or overly bright imagery',
@@ -899,7 +852,7 @@ const HAIER_NAV_LABEL_EN = {
     'color_details.html': 'Haier Design | Color',
     'typography_details.html': 'Haier Design | Typography',
     'iconography_details.html': 'Haier Design | Iconography',
-    'materials_lighting_details.html': 'Haier Design | Material',
+    'materials_lighting_details.html': 'Haier Design | UI Materials',
     'background_details.html': 'Haier Design | Background',
     'spatial_depth_details.html': 'Haier Design | Information & Interaction',
     'hero_element_details.html': 'Haier Design | LED Layout',
@@ -1322,13 +1275,14 @@ const HAIER_NAV_LABEL_EN = {
       </div>`;
   };
 
+  const guideTitle = currentLanguage === 'zh' ? 'UX 设计指南' : 'UX Design Guidelines';
   sidebar.innerHTML = `
     <div class="relative p-8 pb-4">
       <button type="button" class="hidden md:flex absolute top-6 right-5" aria-label="${currentLanguage === 'zh' ? '收起左侧导航' : 'Collapse sidebar'}" title="${currentLanguage === 'zh' ? '收起导航' : 'Collapse navigation'}" data-sidebar-collapse>
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
       </button>
-      <a href="index.html" class="inline-block" aria-label="${currentLanguage === 'zh' ? 'Haier NEXT UX Guideline 首页' : 'Haier NEXT UX Guideline home'}"><img class="haier-brand-lockup" src="assets/brand/haier-logo.svg" alt="Haier"></a>
-      <p class="haier-brand-tagline text-sm">NEXT UX Guideline 1.0.3</p>
+      <a href="index.html" class="inline-block" aria-label="Haier ${guideTitle} ${currentLanguage === 'zh' ? '首页' : 'home'}"><img class="haier-brand-lockup" src="assets/brand/haier-logo.svg" alt="Haier"></a>
+      <p class="haier-brand-tagline text-sm">${guideTitle} 1.0.4</p>
     </div>
     <nav class="flex-1 px-4 pb-12 space-y-1" aria-label="${currentLanguage === 'zh' ? '章节目录' : 'Guideline chapters'}">
       ${HAIER_NAV_GROUPS.map(groupTemplate).join('')}
@@ -1487,7 +1441,7 @@ const HAIER_NAV_LABEL_EN = {
     `;
     document.head.appendChild(style);
     const positive = /^(推荐|正确|Do|Recommended)$/i;
-    const negative = /^(错误|避免|不推荐|不应该|Don't|Don’t|Avoid|Incorrect)$/i;
+    const negative = /^(错误|避免|不推荐|Don't|Don’t|Avoid|Incorrect)$/i;
     const update = () => {
       if (!mainContent) return;
       mainContent.querySelectorAll('h2,h3,h4,h5').forEach((heading) => {
@@ -1533,7 +1487,6 @@ const HAIER_NAV_LABEL_EN = {
   };
 
   initNavigationStyleOverrides();
-  initPracticeComparisons();
   // Keep the research resource in one place for every guideline page.
   const hideUserTestingLink = ['index.html', 'components.html', 'assets.html', 'changelog.html'].includes(currentPage) || HAIER_NAV_GROUPS
     .find((group) => group.id === 'principles').items.some((item) => item.page === currentPage);
@@ -1561,6 +1514,8 @@ const HAIER_NAV_LABEL_EN = {
   `;
   document.head.appendChild(resourceStyle);
   initLanguageSwitcher();
+  // Translate list items before removing the inline checkmarks used in translation keys.
+  initPracticeComparisons();
 
   if (mainContent && currentHash) {
     const initialTarget = document.getElementById(currentHash);

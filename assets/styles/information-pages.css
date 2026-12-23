@@ -39,7 +39,7 @@
 #main-content .scene-category-header::before { display: none; }
 #main-content .title-blue-line,
 #main-content .button-type-title { gap: 0; }
-/* Principle cards keep all original images and their rendering rules. */
+/* Rule cards keep all original images and their rendering rules. */
 #main-content .ia-seven-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; }
 @media (min-width:1200px) {
   #main-content #architecture .ia-seven-grid,
@@ -61,7 +61,7 @@
   font-size: 12px; font-weight: 600; margin-bottom: 8px;
 }
 html[lang="en"] #main-content .ia-seven-item h3::before {
-  content: "Principle " counter(原则-number, decimal-leading-zero);
+  content: "Rule " counter(rule-number, decimal-leading-zero);
 }
 /* LED categories use the site's neutral inner-card treatment. */
 #main-content article[class*="from-white/95"],
